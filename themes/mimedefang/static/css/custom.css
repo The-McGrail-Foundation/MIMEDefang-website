@@ -254,11 +254,13 @@ section.download .card {
   }
 }
 
-section.download .previous-release {
+section.download .previous-release,
+section.download .docker-images {
   margin-top: 0;
 }
 @media (min-width: 768px) {
-  section.download .previous-release {
+  section.download .previous-release,
+  section.download .docker-images {
     margin-top: 2rem;
   }
 }
@@ -695,4 +697,15 @@ footer {
 }
 [hidden] {
   display: none !important;
+}
+
+/* Screenshots and other images inside articles and snippets */
+.article-page img,
+.collapse-div img,
+section.whatis img,
+.documentation img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #dee2e6;
+  border-radius: var(--md-radius);
 }

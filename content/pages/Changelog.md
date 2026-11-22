@@ -9,6 +9,73 @@ Template: documentation
 
 New features and fixes of MIMEDefang versions.
 
+**MIMEDefang 3.8.0** 2026-11-22
+
+   * add [Mail::MIMEDefang::ML](../man_Mail::MIMEDefang::ML.html), a provider-neutral ham/spam/phishing
+     classifier API (`ml_build_state`, `ml_classify`) with Laya, GLiClass and OpenAI-compatible
+     (Ollama, llama.cpp, vLLM, LM Studio) backends; failures or low-confidence answers are
+     returned as "no opinion", so mail flow is never blocked
+
+   * add the `mimedefang-laya-server` and `mimedefang-gliclass-server` Python model servers
+     (installed with `--enable-ml-servers`, or `ML_SERVERS=1` with Makefile.PL), also published
+     as the [mimedefang/laya](https://hub.docker.com/r/mimedefang/laya) and
+     [mimedefang/gliclass](https://hub.docker.com/r/mimedefang/gliclass) Docker images;
+     `contrib/ml-benchmark` measures the backends and fine-tunes GLiClass models
+
+   * add [mimedefang-dashboard(1)](../man_mimedefang-dashboard.html), a live web console for the mail
+     flow (throughput, top senders/recipients/domains, live event log, workers, spam and ML
+     score distributions, Prometheus `/metrics`) fed by the new `md_graphdefang_feed_enable()`
+
+   * mimedefang-multiplexor answers new JSON commands: `jsonworkers`, `jsonhisto`, `jsonmsgs`,
+     `jsonautoscale`, `jsonhload*` and `jsonsnapshot`; md-mx-ctrl adds `jsonload`,
+     `jsonload-relayok`, `jsonload-senderok` and `jsonload-recipok`
+
+   * the adaptive autoscaler (`-k`) keeps the pool sized for the highest demand of the last
+     10 minutes and can be tuned with `-k key=value,...` (`window`, `spare`, `interval`,
+     `max_load`, `min_mem`); `contrib/mimedefang-tune` suggests `-x`, `-m`, `-q`, `-Q` and `-k`
+     settings for a running system
+
+   * split Mail::MIMEDefang::Antivirus into one module per scanner
+     ([ClamAV](../man_Mail::MIMEDefang::Antivirus::ClamAV.html), [NAI](../man_Mail::MIMEDefang::Antivirus::NAI.html)
+     and `Antivirus::Legacy::*` for scanners no longer maintained); each scanner is compiled
+     only when used, function names are unchanged
+
+   * Mail::MIMEDefang::Async: add the `md_async_check_clamd`, `md_async_check_clamdscan`,
+     `md_async_check_spamc` and `md_async_check_rspamd` check builders to run virus and spam
+     scans in parallel in a single `md_async_run_checks()` batch; an unrecognized clamd reply
+     is reported as an error instead of as clean
+
+   * detect base64 parts made of concatenated streams and ambiguous MIME structures:
+     add `md_concatenated_base64` and `md_mime_suspicious`
+
+   * add `action_insert_header_now`; `action_*_header_now` accept an optional `inputmsg_only`
+     argument to add headers that only SpamAssassin/rspamd see
+
+   * DNS lookups go through a per-worker shared resolver with a cache (`md_dns_query`,
+     `md_shared_resolver`); `md_spf_verify` and `md_dkim_verify` use the cache too, through
+     the new `md_caching_resolver`; DNS blocklist answers are never cached
+
+   * `md_dns_txt` returns multiple values, MX records can be returned ordered by preference,
+     improved IPv6 support (AAAA records of MX hosts, bogus IPv6 MX addresses, PTR lookups
+     of IPv6 relays)
+
+   * `md_spf_verify` called in scalar context returns a hashref with the number of DNS
+     lookups (`dns_lookups`, `helo_dns_lookups`)
+
+   * Authentication-Results headers use the Public Suffix List when available
+
+   * `md_graphdefang_log`, `md_graphdefang_log_array`: `$per_message = 2` logs all the
+     recipients on a single line
+
+   * add `mimedefang-test-mail`, to run a message through a filter offline
+
+   * lower memory usage: IO::Socket::SSL is loaded only when `md_check_against_smtp_server`
+     is first called, Mail::SpamAssassin is never loaded when `$Features{"SpamAssassin"} = 0`
+
+   * development snapshots report their version with a `-dev` suffix (`md_version(1)`)
+
+   * includes all the fixes of MIMEDefang 3.7.2 and 3.7.3
+
 **MIMEDefang 3.7.3** 2026-11-04
 
    * fix build when installing from CPAN

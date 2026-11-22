@@ -41,7 +41,7 @@ md-mx-ctrl − Control mimedefang-multiplexor
 **−s** *path*
 
 Specifies the path to the **mimedefang-multiplexor** socket. If not
-specified, defaults to @SPOOLDIR@/mimedefang-multiplexor.sock.
+specified, defaults to /var/spool/MIMEDefang/mimedefang-multiplexor.sock.
 
 |  |  |  |  |
 |----|----|----|----|
@@ -55,7 +55,10 @@ The following commands are available:
 |----|----|----|----|
 |  | **help** |  | Lists the commands the multiplexor accepts. On the unprivileged socket (**mimedefang-multiplexor −a**) only the read-only commands are listed. |
 |  | **free** |  | Prints the number of free (idle or stopped) workers. |
-|  | **status** |  | Prints the status of all worker Perl processes in human-readable format. |
+
+**status**
+
+Prints the status of all worker Perl processes in human-readable format.
 
 **rawstatus**
 
@@ -88,13 +91,20 @@ Displays the current autoscaling configuration and runtime state. The
 output is a single line of key=value pairs:
 
 **enabled** is 1 if autoscaling is active, 0 otherwise. **interval** is
-the number of seconds between autoscale checks. **ema_busy** is the
-current exponential moving average of the busy-worker ratio.
-**scale_out** and **scale_in** are the EMA thresholds above/below which
-a worker is added or removed, respectively. **out_cool** and **in_cool**
-are the cooldown periods (in seconds) that must elapse before another
-scale-out or scale-in event may occur. **ema_alpha** is the smoothing
-factor used to compute the EMA.
+the number of seconds between autoscale checks. **window**, **spare**,
+**min_age**, **max_load** and **min_mem** are the corresponding settings
+of **mimedefang-multiplexor**(8) (see **−k** there). **demand** is the
+demand measured at the last check (busy workers plus queued and refused
+requests), **window_peak** the highest demand in the window, and
+**desired** the pool size the last check called for. **last_out_ago**
+and **last_in_ago** are the number of seconds since the last worker was
+started or stopped (-1 if it never happened). **started** and
+**stopped** count the workers started (for any reason) and stopped by
+the autoscaler since the multiplexor started. **blocked** is the number
+of checks where the resource guard prevented a scale-out, and
+**saturated** the number of checks where the demand had reached
+*maxWorkers* with requests waiting or refused: if it keeps growing,
+**−x** is too low.
 
 Autoscaling is enabled with the **−k** option of
 **mimedefang-multiplexor**(8).
@@ -160,6 +170,10 @@ equivalent:
 |     |     |     | sleep 10        |
 |     |     |     | done            |
 
+**jsonload**
+
+Returns the **load** data in JSON format.
+
 **rawload**
 
 Prints the load averages in computer-readable format. The format
@@ -202,6 +216,19 @@ Similar to **load**, but shows timings for **filter_sender** calls.
 **load-recipok**
 
 Similar to **load**, but shows timings for **filter_recipient** calls.
+
+**jsonload-relayok**
+
+Similar to **jsonload**, but shows timings for **filter_relay** calls.
+
+**jsonload-senderok**
+
+Similar to **jsonload**, but shows timings for **filter_sender** calls.
+
+**jsonload-recipok**
+
+Similar to **jsonload**, but shows timings for **filter_recipient**
+calls.
 
 **rawload-relayok**
 
@@ -290,12 +317,31 @@ The command **busyslaves** is a deprecated synonym for this command.
 Displays information about worker number *n*. The command **slaveinfo**
 is a deprecated synonym for this command.
 
+**reread**
+
+Forces **mimedefang-multiplexor** to kill all idle workers, and
+terminate and restart busy workers when they become idle. This forces a
+reread of filter rules.
+
 |  |  |  |  |
 |----|----|----|----|
-|  | **reread** |  | Forces **mimedefang-multiplexor** to kill all idle workers, and terminate and restart busy workers when they become idle. This forces a reread of filter rules. |
 |  | **hload** |  | Prints the hourly load of scan requests in computer-readable format: sixteen space-separated numbers. The first four are the number of messages processed in the last 1, 4, 12 and 24 hours; the second four are the average number of busy workers per request; the third four are the average time per request in milliseconds; and the last four are the number of seconds of history actually covered by each of the four windows. |
-|  | **hload-relayok**, **hload-senderok**, **hload-recipok** |  | Similar to **hload**, but for **filter_relay**, **filter_sender** and **filter_recipient** calls. |
+
+**hload-relayok**, **hload-senderok**, **hload-recipok**
+
+Similar to **hload**, but for **filter_relay**, **filter_sender** and
+**filter_recipient** calls.
+
+|  |  |  |  |
+|----|----|----|----|
 |  | **msgs** |  | Prints the total number of messages scanned since the multiplexor started. |
+
+**jsonworkers**, **jsonhisto**, **jsonmsgs**, **jsonhload**,
+**jsonautoscale**, **jsonsnapshot**
+
+Print worker, histogram, counter, hourly-load and autoscaling
+information in JSON format. See "JSON STATUS COMMANDS" in
+**mimedefang-multiplexor**(8).
 
 ## ADDITIONAL COMMANDS <span id="ADDITIONAL-COMMANDS"></span>
 
@@ -319,7 +365,8 @@ The **mimedefang** home page is *https://www.mimedefang.org/*.
 
 ## SEE ALSO <span id="SEE-ALSO"></span>
 
-[mimedefang.pl(8)](man_mimedefang_pl.html), [mimedefang-filter(5)](man_mimedefang-filter.html), [mimedefang(8)](man_mimedefang.html), [mimedefang-multiplexor(8)](man_mimedefang-multiplexor.html),
-[mimedefang-protocol(7)](man_mimedefang-protocol.html), watch-mimedefang(8)
+[mimedefang.pl(8)](man_mimedefang_pl.html), [mimedefang-filter(5)](man_mimedefang-filter.html), [mimedefang(8)](man_mimedefang.html),
+[mimedefang-multiplexor(8)](man_mimedefang-multiplexor.html), [mimedefang-protocol(7)](man_mimedefang-protocol.html),
+[mimedefang-dashboard(1)](man_mimedefang-dashboard.html), watch-mimedefang(8)
 
 ------------------------------------------------------------------------

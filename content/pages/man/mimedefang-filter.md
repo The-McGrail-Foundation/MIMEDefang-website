@@ -60,7 +60,7 @@ working directory and the e-mail message is split into parts in this
 directory. Each part is represented internally as an instance of
 MIME::Entity.
 
-2\) If the file **@CONFDIR_EVAL@/mimedefang-filter.pl** defines a Perl
+2\) If the file **/etc/mail/mimedefang-filter.pl** defines a Perl
 function called **filter_begin**, it is called with a single argument
 consisting of a MIME::Entity representing the parsed e-mail message. Any
 return value is ignored.
@@ -101,8 +101,9 @@ headers.
 **mimedefang.pl** examines each part of the MIME message and chooses a
 *disposition* for that part. (A disposition is selected by calling one
 of the following functions from **filter** and then immediately
-returning.) Available dispositions are: **  
-action_accept**
+returning.) Available dispositions are:
+
+**action_accept**
 
 The part is passed through unchanged. If no disposition function is
 returned, this is the default.
@@ -128,7 +129,7 @@ The part is deleted and instead replaced with a text message.
 
 The part is deleted and a warning is added to the mail message. In
 addition, a copy of the part is saved on the mail server in the
-directory @QDIR@ and a notification is sent to the MIMEDefang
+directory /var/spool/MD-Quarantine and a notification is sent to the MIMEDefang
 administrator.
 
 **action_bounce**
@@ -178,8 +179,8 @@ purposes only---you cannot set the text of the SMTP message returned to
 the SMTP client from **filter_relay**.
 
 \$code is a literal string, and can have one of the following values:
-**  
-’REJECT’**
+
+**’REJECT’**
 
 if the connection should be rejected.
 
@@ -491,10 +492,10 @@ It’s often desirable to have the MIMEDefang host reply with a "User
 unknown" SMTP response directly. While this can be done by copying the
 list of local users to the MIMEDefang machine, MIMEDefang has a built-in
 function called **md_check_against_smtp_server** for querying another
-relay host: **  
-md_check_against_smtp_server(\$sender, \$recip, \$helo, \$server,
-\$port)  
-This**
+relay host:
+
+**md_check_against_smtp_server(\$sender, \$recip, \$helo, \$server,
+\$port) This**
 
 function connects to the SMTP server \$server and pretends to send mail
 from \$sender to \$recip. The return value is always a two-element
@@ -541,8 +542,9 @@ may also significantly increase the load on the real mail server.
 ## GLOBAL VARIABLES YOU CAN SET <span id="GLOBAL-VARIABLES-YOU-CAN-SET"></span>
 
 The following Perl global variables should be set in
-**mimedefang-filter**: **  
-\$AdminAddress**
+**mimedefang-filter**:
+
+**\$AdminAddress**
 
 The e-mail address of the MIMEDefang administrator.
 
@@ -600,7 +602,7 @@ The default value for \$AddApparentlyToForSpamAssassin is 0.
 **\$SyslogFacility**
 
 This specifies the logging facility used by mimedefang.pl. By default,
-it is set to "mail", but you can set it to other possibilites. See the
+it is set to "mail", but you can set it to other possibilities. See the
 openlog(3) man page for details. You should name facilities as
 all-lowercase without the leading "LOG\_". That is, use "local3", not
 "LOG_LOCAL3".
@@ -660,19 +662,22 @@ AVSCANLOCAL command. If the CarrierScan Server is on another host,
 append :nonlocal to force the file contents to be sent to the scanner
 over the socket.
 
-**\$SophieSock** (default @SPOOLDIR@/sophie)
+**\$SophieSock** (default /var/spool/MIMEDefang/sophie)
 
 Socket used for Sophie daemon calls within message_contains_virus_sophie
 and entity_contains_virus_sophie unless a socket is provided by the
 calling routine.
 
-**\$ClamdSock** (default @SPOOLDIR@/clamd.sock)
+**\$ClamdSock** (default /var/spool/MIMEDefang/clamd.sock)
 
 Socket used for clamd daemon calls within message_contains_virus_clamd
 and entity_contains_virus_clamd unless a socket is provided by the
-calling routine.
+calling routine. It is either the path of a UNIX-domain socket or a
+*host***:***port* string for a TCP socket. clamd opens the files to scan
+by path, so it must be able to read the MIMEDefang spool directory even
+over TCP.
 
-**\$TrophieSock** (default @SPOOLDIR@/trophie)
+**\$TrophieSock** (default /var/spool/MIMEDefang/trophie)
 
 Socket used for Trophie daemon calls within
 message_contains_virus_trophie and entity_contains_virus_trophie unless
@@ -682,15 +687,19 @@ a socket is provided by the calling routine.
 
 The heart of **mimedefang-filter** is the **filter** procedure. See the
 examples that came with MIMEDefang to learn to write a filter. The
-filter is called with the following arguments: **  
-\$entity**
+filter is called with the following arguments:
+
+**\$entity**
 
 The MIME::Entity object. (See the MIME::tools Perl module
 documentation.)
 
+**\$fname**
+
+The suggested attachment filename, or "" if none was supplied.
+
 |  |  |  |  |
 |----|----|----|----|
-|  | **\$fname** |  | The suggested attachment filename, or "" if none was supplied. |
 |  | **\$ext** |  | The file extension (all characters from the rightmost period to the end of the filename.) |
 |  | **\$type** |  | The MIME type (for example, "text/plain".) |
 
@@ -753,8 +762,9 @@ available for use in your filter. All of these variables are always
 available to filter_begin, filter, filter_multipart and filter_end. In
 addition, some of them are available in **filter_relay**,
 **filter_sender** or **filter_recipient**. If this is the case, it will
-be noted below. **  
-%Features**
+be noted below.
+
+**%Features**
 
 This hash lets you determine at run-time whether certain functionality
 is available. This hash is available at all times assuming the
@@ -762,7 +772,12 @@ detect_and_load_perl_modules() function has been called. The defined
 features are:
 
 \$Features{"SpamAssassin"} is 1 if SpamAssassin 1.6 or better is
-installed; 0 otherwise.
+installed; 0 otherwise. Mail::SpamAssassin is loaded by every worker
+when it starts. If your filter does not use SpamAssassin, set
+\$Features{"SpamAssassin"} to 0 in your filter file, before any call to
+detect_and_load_perl_modules(), so that it is not loaded. In the same
+way, setting \$Features{"Archive::Zip"} to 0 saves more memory per
+worker if you do not use **re_match_in_zip_directory**.
 
 \$Features{"HTML::Parser"} is 1 if HTML::Parser is installed; 0
 otherwise.
@@ -912,9 +927,13 @@ The Sendmail queue identifier if it could be determined. This variable
 may not allocate a queue ID until **filter_recipient** time. If a
 Queue-ID has not yet been allocated, \$QueueID is set to "NOQUEUE".
 
-|  |  |  |  |
-|----|----|----|----|
-|  | **\$MsgID** |  | Set to \$QueueID if the queue ID could be determined; otherwise, set to \$MessageID. This identifier should be used in logging, because it matches the identifier used by Sendmail to log messages. Note that this variable *is* set correctly in **filter_sender** and **filter_recipient**, but it is *not* available in **filter_relay**. |
+**\$MsgID**
+
+Set to \$QueueID if the queue ID could be determined; otherwise, set to
+\$MessageID. This identifier should be used in logging, because it
+matches the identifier used by Sendmail to log messages. Note that this
+variable *is* set correctly in **filter_sender** and
+**filter_recipient**, but it is *not* available in **filter_relay**.
 
 **\$VirusScannerMessages**
 
@@ -1002,8 +1021,8 @@ on all recipients is available after calling **read_commands_file**.
 
 When the filter procedure decides how to dispose of a part, it should
 call one or more **action\_** subroutines. The action subroutines are:
-**  
-action_accept()**
+
+**action_accept()**
 
 Accept the part.
 
@@ -1303,12 +1322,12 @@ sub filter_end {
 |     |     |     | }   |                                          |
 
 **action_add_part(\$entity, \$type, \$encoding, \$data, \$fname,
-\$disposition  
-\[, \$offset\])**
+\$disposition \[,  
+\$offset\])**
 
 This action should *only* be called from the **filter_end** routine. It
 adds a new part to the message, converting the original message to
-mutipart if necessary. The function returns the part so that additional
+multipart if necessary. The function returns the part so that additional
 mime attributes may be set on it. Here’s an example:
 
 |  |  |  |  |  |  |
@@ -1348,8 +1367,9 @@ MIME::Entity object rather than constructing one based on \$type,
 ## USEFUL ROUTINES <span id="USEFUL-ROUTINES"></span>
 
 **mimedefang.pl** includes some useful functions you can call from your
-filter: **  
-detect_and_load_perl_modules()**
+filter:
+
+**detect_and_load_perl_modules()**
 
 Unless you *really* know what you’re doing, this function **must** be
 called first thing in your filter file. It causes **mimedefang.pl** to
@@ -1554,6 +1574,19 @@ If you supply \$enum_recips as 1, then a line of logging is output for
 line is output for each message. If you omit \$enum_recips, it defaults
 to 1.
 
+**md_graphdefang_feed_enable(\$path, \$enum_recips)**
+
+Sends every md_graphdefang_log event to the live dashboard,
+**mimedefang-dashboard**(1), over a UNIX datagram socket. \$path
+defaults to **/var/spool/MIMEDefang/mimedefang-dashboard.sock** and must be an
+absolute path (unlike the first argument of md_graphdefang_log_enable,
+it is not a syslog facility: a relative value is ignored with a warning
+and the default is used); \$enum_recips has the same meaning as for
+md_graphdefang_log_enable. The feed works with or without
+md_graphdefang_log_enable: if only the feed is enabled, the events go to
+the dashboard and nothing is written to syslog. Sending never blocks;
+when the dashboard is not running the events are simply dropped.
+
 **md_graphdefang_log(\$event, \$v1, \$v2, \$utf8_decode,
 \$per_message)**
 
@@ -1576,7 +1609,7 @@ md_graphdefang_log_enable.
 The optional *\$per_message* parameter (fifth argument, default 0)
 overrides per-recipient enumeration for a single call. When set to 1,
 exactly one syslog line is emitted regardless of the
-*\$EnumerateRecipients* setting â the actual recipient address is used
+*\$EnumerateRecipients* setting - the actual recipient address is used
 when there is a single recipient, otherwise "rcpts=N" is used. This is
 appropriate for message-level events such as *mail_in*, *mail_out*, and
 *non-spam* that are counters for the whole message rather than per-user
@@ -1585,6 +1618,15 @@ statistics. Example:
 |     |                                                    |
 |-----|----------------------------------------------------|
 |     | md_graphdefang_log(’mail_in’, undef, undef, 0, 1); |
+
+When *\$per_message* is set to 2, exactly one syslog line is emitted as
+well, but if the message has more than one recipient the "recipient"
+field holds all the recipients separated by ";" instead of "rcpts=N".
+Example:
+
+|     |                                                            |
+|-----|------------------------------------------------------------|
+|     | md_graphdefang_log(’non-spam’, \$hits, \$RelayAddr, 0, 2); |
 
 Note that md_graphdefang_log should not be used in filter_relay,
 filter_sender or filter_recipient. The global variables it relies on are
@@ -1607,11 +1649,10 @@ comma-separated value fields are taken from the array:
 |-----|-----|------------------------------------------------------------|
 |     |     | MDLOG,msgid,event,val1,val2,...,valN,sender,recipient,subj |
 
-The parameters are:
+The parameters are: *  
+\$event*
 
-|     |           |     |                                        |     |
-|-----|-----------|-----|----------------------------------------|-----|
-|     | *\$event* |     | The event name (e.g. ’virus’, ’spam’). |     |
+The event name (e.g. ’virus’, ’spam’).
 
 *\$utf8_decode*
 
@@ -1629,22 +1670,23 @@ there are no additional values.
 Optional; defaults to 0. When set to 1, exactly one syslog line is
 emitted regardless of the *\$EnumerateRecipients* setting, the actual
 recipient address is used when there is a single recipient, otherwise
-"rcpts=N" is used.
+"rcpts=N" is used. When set to 2, exactly one syslog line is emitted
+with all the recipients separated by ";".
 
 Examples:
 
-my @info = (\$virus_name, \$scanner);
-
 |     |     |                                                 |
 |-----|-----|-------------------------------------------------|
+|     |     | my @info = (\$virus_name, \$scanner);           |
 |     |     | md_graphdefang_log_array(’virus’, 0, \\info);   |
 |     |     | my @info = (\$score, \$tests);                  |
 |     |     | md_graphdefang_log_array(’spam’, 1, \\info, 0); |
 
 Note that **md_graphdefang_log_array** should not be used in
 **filter_relay**, **filter_sender** or **filter_recipient**. The global
-variables it relies on are not valid in that context. **  
-md_syslog(\$level, \$msg)**
+variables it relies on are not valid in that context.
+
+**md_syslog(\$level, \$msg)**
 
 Logs the message \$msg to syslog, using level \$level. The level is a
 literal string, and should be one of ’err’, ’debug’, ’warning’, ´emerg’,
@@ -1668,8 +1710,9 @@ md_syslog, then it is called implicitly with \$tag set to
 addresses in DNS-based real-time blacklists. Note that the
 "relay_is_blacklisted" functions are deprecated and may be removed in a
 future release. Instead, you should use the module Net::DNSBL::Client
-from CPAN. **  
-relay_is_blacklisted(\$relay, \$domain)**
+from CPAN.
+
+**relay_is_blacklisted(\$relay, \$domain)**
 
 This checks a DNS-based real-time spam blacklist, and returns true if
 the relay host is blacklisted, or false otherwise. (In fact, the return
@@ -1693,8 +1736,9 @@ Here’s an example of how to use **relay_is_blacklisted**:
 |  |  |  |  | "Relay \$RelayAddr is blacklisted by Spamhaus"); |
 |  |  |  | } |  |
 
-**relay_is_blacklisted_multi(\$relay, \$timeout, \$answers_wanted,  
-\[\$domain1, \$domain2, ...\], \$res)**
+**relay_is_blacklisted_multi(\$relay, \$timeout, \$answers_wanted,
+\[\$domain1,  
+\$domain2, ...\], \$res)**
 
 This function is similar to **relay_is_blacklisted**, except that it
 takes a timeout argument (specified in seconds) and an array of domains
@@ -1773,12 +1817,16 @@ the relay was blacklisted.
 **md_get_bogus_mx_hosts(\$domain)**
 
 This function looks up all the MX records for the specified domain (or A
-records if there are no MX records) and returns a list of "bogus" IP
-addresses found amongst the records. A "bogus" IP address is an IP
-address in a private network (10.0.0.0/8, 172.16.0.0/12,
-192.168.0.0/16), the loopback network (127.0.0.0/8), local-link for
-auto-DHCP (169.254.0.0/16), IPv4 multicast (224.0.0.0/4) or reserved
-(240.0.0.0/4).
+and AAAA records if there are no MX records) and returns a list of
+"bogus" IP addresses found amongst the A and AAAA records of the MX
+hosts. A "bogus" IPv4 address is an IP address in a private network
+(10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), the loopback network
+(127.0.0.0/8), local-link for auto-DHCP (169.254.0.0/16), IPv4 multicast
+(224.0.0.0/4) or reserved (240.0.0.0/4). A "bogus" IPv6 address is the
+unspecified or loopback address (:: and ::1), a unique-local (fc00::/7),
+link-local (fe80::/10), multicast (ff00::/8), discard-only (100::/64) or
+documentation (2001:db8::/32) address, or an IPv4-mapped address whose
+IPv4 part is bogus.
 
 Here’s how you might use the function in filter_sender:
 
@@ -1797,10 +1845,13 @@ return (’CONTINUE’, ’ok’);
 
 ## TEST FUNCTIONS <span id="TEST-FUNCTIONS"></span>
 
-**mimedefang.pl** includes some "test" functions: **  
-md_version()**
+**mimedefang.pl** includes some "test" functions:
 
-returns the version of MIMEDefang as a string (for example, "3.7").
+**md_version(\[***full*\])
+
+returns the version of MIMEDefang as a string (for example,
+"3.8.0"). If *full* is true, development snapshots return the
+version with a "-dev" suffix (for example, "3.8.0-dev").
 
 **message_rejected()**
 
@@ -1819,16 +1870,17 @@ will be used:
 
 |     |       |     |                                              |     |
 |-----|-------|-----|----------------------------------------------|-----|
-|     | **o** |     | @CONFDIR_EVAL@/sa-mimedefang.cf              |     |
-|     | **o** |     | @CONFDIR_EVAL@/spamassassin/sa-mimedefang.cf |     |
-|     | **o** |     | @CONFDIR_EVAL@/spamassassin/local.cf         |     |
-|     | **o** |     | @CONFDIR_EVAL@/spamassassin.cf               |     |
+|     | **o** |     | /etc/mail/sa-mimedefang.cf              |     |
+|     | **o** |     | /etc/mail/spamassassin/sa-mimedefang.cf |     |
+|     | **o** |     | /etc/mail/spamassassin/local.cf         |     |
+|     | **o** |     | /etc/mail/spamassassin.cf               |     |
 
 **Important Note**: MIMEDefang does *not* permit SpamAssassin to modify
 messages. If you want to tag spam messages with special headers or alter
 the subject line, you must use MIMEDefang functions to do it. Setting
-SpamAssassin configuration options to alter messages will not work. **  
-spam_assassin_is_spam(\[ \$config_file \])**
+SpamAssassin configuration options to alter messages will not work.
+
+**spam_assassin_is_spam(\[ \$config_file \])**
 
 Determine if the current message is SPAM/UCE as determined by
 SpamAssassin. Compares the score of the message against the threshold
@@ -1860,6 +1912,9 @@ This function returns the new global Mail::SpamAssassin object with the
 specified or default config (outlined above). If the global object is
 already defined, returns it -- does not change config files! The object
 can be used to perform other SpamAssassin related functions.
+\$config_file should be an absolute path: filter callbacks run in the
+per-message working directory, so a relative path is unlikely to be
+found. If \$config_file cannot be read, a warning is logged.
 
 **spam_assassin_mail()**
 
@@ -1899,6 +1954,34 @@ and **md_copy_orig_msg_to_work_dir** is that this function prepends a
 "From\_" line to make the message look like a UNIX-style mbox file. This
 is required for some virus scanners (such as Clam AntiVirus) to
 recognize the file as an e-mail message.
+
+**md_concatenated_base64()**
+
+Returns 1 if the message being filtered has at least one base64-encoded
+part made of several base64 streams glued together (data follows a
+padding character), and 0 otherwise. RFC 2045 does not allow this; some
+mail clients decode each stream separately and join the results, others
+decode the part as a single stream. MIMEDefang logs a warning when it
+sees such a part. Legitimate mail from buggy software can trigger this,
+so consider tagging or quarantining the message rather than rejecting
+it. Call this function from **filter_begin**:
+
+sub filter_begin {  
+my (\$entity) = @\_;  
+if (md_concatenated_base64()) {  
+action_quarantine_entire_message(’Concatenated base64’);  
+}  
+}
+
+**md_mime_suspicious()**
+
+Returns 1 if MIME-tools reported the message being filtered as ambiguous
+(for example, repeated Content-Type or Content-Transfer-Encoding
+headers, or repeated or empty parameters), so that mail clients may
+interpret it differently, and 0 otherwise. Always returns 0 if the
+installed MIME-tools cannot report this. MIMEDefang logs a warning for
+such messages. Like **md_concatenated_base64**, it can be called from
+**filter_begin**.
 
 **message_contains_virus()**
 
@@ -1964,16 +2047,31 @@ The supported virus scanners are:
 
 Bitdefender "bdc" - http://www.bitdefender.com/
 
-|  |  |  |  |  |
-|----|----|----|----|----|
-|  | **csav** |  | Command Anti-Virus - http://www.commandsoftware.com/ |  |
-|  | **fsav** |  | F-Secure Anti-Virus - http://www.f-secure.com/ |  |
-|  | **hbedv** |  | H+BEDV "AntiVir" - http://www.hbedv.com/ |  |
-|  | **vexira** |  | Vexira "Vexira" - http://www.centralcommand.com/ |  |
-|  | **sophos** |  | Sophos AntiVirus - http://www.sophos.com/ |  |
-|  | **avp** |  | Kaspersky AVP and aveclient (AVP5) - http://www.avp.ru/ |  |
-|  | **clamav** |  | Clam AntiVirus - https://www.clamav.net/ |  |
-|  | **f-prot** |  | F-RISK F-PROT - http://www.f-prot.com/ |  |
+|     |           |     |                                                      |     |
+|-----|-----------|-----|------------------------------------------------------|-----|
+|     | **csav**  |     | Command Anti-Virus - http://www.commandsoftware.com/ |     |
+|     | **fsav**  |     | F-Secure Anti-Virus - http://www.f-secure.com/       |     |
+|     | **hbedv** |     | H+BEDV "AntiVir" - http://www.hbedv.com/             |     |
+
+**vexira**
+
+Vexira "Vexira" - http://www.centralcommand.com/
+
+**sophos**
+
+Sophos AntiVirus - http://www.sophos.com/
+
+|     |         |     |                                                         |     |
+|-----|---------|-----|---------------------------------------------------------|-----|
+|     | **avp** |     | Kaspersky AVP and aveclient (AVP5) - http://www.avp.ru/ |     |
+
+**clamav**
+
+Clam AntiVirus - https://www.clamav.net/
+
+**f-prot**
+
+F-RISK F-PROT - http://www.f-prot.com/
 
 **nod32cli**
 
@@ -1994,9 +2092,10 @@ the other message_contains_virus functions.
 
 **message_contains_virus_clamd(\[\$clamd_sock\])**
 
-Connects to the specified socket (default **\$ClamdSock**), where the
-clamd daemon is expected to be listening. Return values are the same as
-the other message_contains_virus functions.
+Connects to the specified socket (default **\$ClamdSock**), a
+UNIX-domain socket path or *host***:***port*, where the clamd daemon is
+expected to be listening. Return values are the same as the other
+message_contains_virus functions.
 
 **message_contains_virus_trophie(\[\$trophie_sock\])**
 
@@ -2054,14 +2153,16 @@ as the other entity_contains_virus functions.
 
 **entity_contains_virus_clamd(\$entity\[, \$clamd_sock\])**
 
-Connects to the specified socket (default **\$ClamdSock**), where the
-clamd daemon is expected to be listening. Return values are the same as
-the other entity_contains_virus functions.
+Connects to the specified socket (default **\$ClamdSock**), a
+UNIX-domain socket path or *host***:***port*, where the clamd daemon is
+expected to be listening. Return values are the same as the other
+entity_contains_virus functions.
 
 ## SMTP FLOW <span id="SMTP-FLOW"></span>
 
-This section illustrates the flow of messages through MIMEDefang. **  
-1. INITIAL CONNECTION**
+This section illustrates the flow of messages through MIMEDefang.
+
+**1. INITIAL CONNECTION**
 
 If you invoked **mimedefang** with the **−r** option and have defined a
 filter_relay routine, it is called.
@@ -2105,7 +2206,7 @@ decisions using \$RelayAddr and \$RelayHostname.
 
 When you configure MIMEDefang, supply the "--with-ipheader" argument to
 the ./configure script. When you install MIMEDefang, a file called
-**@CONFDIR_EVAL@/mimedefang-ip-key** will be created which contains a
+**/etc/mail/mimedefang-ip-key** will be created which contains a
 randomly-generated header name. Copy this file to all of your mail
 relays. It is important that all of your MX hosts have the **same** key.
 The key should be kept confidential, but it’s not disastrous if it leaks
@@ -2160,8 +2261,9 @@ filter for mail arriving from your other MX hosts.
 The following list describes the lifetime of global variables (thanks to
 Tony Nugent for providing this documentation.)
 
-If you set a global variable: **  
-Outside a subroutine in your filter file**
+If you set a global variable:
+
+**Outside a subroutine in your filter file**
 
 It is available to all functions, all the time.
 

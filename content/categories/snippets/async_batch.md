@@ -83,3 +83,7 @@ tally the interpreted results into a weighted spam score and get a single
             return action_tempfail("451 4.7.1 Temporary check failure");
         }
     }
+
+Since MIMEDefang 3.8 the same batch can also include the virus and spam scanners
+(`md_async_check_clamd`, `md_async_check_clamdscan`, `md_async_check_spamc`,
+`md_async_check_rspamd`): see [How do I run virus and spam scans in parallel?](/how-do-i-run-virus-and-spam-scans-in-parallel.html)

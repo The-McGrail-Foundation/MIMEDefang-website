@@ -87,8 +87,8 @@ worker status from data written to file descriptor 3.
 
 When the filter begins a scan, it should change directories to the
 working directory. In that directory, it will find the following files.
-**  
-INPUTMSG**
+
+**INPUTMSG**
 
 A file containing the complete input e-mail message, including headers.
 
@@ -111,8 +111,9 @@ outside the range 33 to 126 ASCII, as well as the characters "%", "\\,
 digits specifying the character’s numerical value. The filter must
 un-escape the arguments when it reads the COMMANDS file.
 
-The commands from the C to Perl filters are: **  
-S***sender*
+The commands from the C to Perl filters are:
+
+**S***sender*
 
 The sender of the message.
 
@@ -196,8 +197,9 @@ by creating additional files in the working directory. The most
 important file is called RESULTS, and it contains a list of one-letter,
 one-line commands back to the filter. As usual, command arguments are
 percent-escaped. The commands from the filter back to **mimedefang**
-are: **  
-B***code dsn reply_text*
+are:
+
+**B***code dsn reply_text*
 
 Bounce (reject) the message with the specified SMTP reply code, DSN code
 and reply text.
@@ -243,10 +245,13 @@ between them is not.
 
 Delete the *index*’th occurrence of *header*.
 
-|     |              |     |                                                     |     |
-|-----|--------------|-----|-----------------------------------------------------|-----|
-|     | **R***recip* |     | Add a new recipient *recip* to the message.         |     |
-|     | **S***recip* |     | Delete *recip* from the list of message recipients. |     |
+**R***recip*
+
+Add a new recipient *recip* to the message.
+
+**S***recip*
+
+Delete *recip* from the list of message recipients.
 
 **f***sender*
 
@@ -265,8 +270,9 @@ standard input, and writes results to standard output. The filter
 program *must* exit shortly after it sees EOF on its standard input. If
 it does not exit within 10 seconds, it will be terminated with SIGTERM.
 If that still does not work, then after a further 10 seconds, it is
-killed with SIGKILL. **  
-SERVER COMMANDS**
+killed with SIGKILL.
+
+**SERVER COMMANDS**
 
 All server commands are single line commands. Each command is followed
 by a space-separated list of arguments; each argument is
@@ -320,8 +326,8 @@ The optional "esmtp_args" are space-separated, percent-encoded ESMTP
 arguments supplied with the MAIL FROM: command.
 
 **recipok** *recip_addr sender_addr ip_addr hostname first_recip
-helo_string  
-dir queue_id* \[*esmtp_args*...\]
+helo_string dir  
+queue_id* \[*esmtp_args*...\]
 
 Test whether or not to accept mail for the specified recipient. The
 server must write "ok 1" if we will accept it, or "ok 0 error_message

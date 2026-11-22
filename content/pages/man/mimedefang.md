@@ -46,8 +46,9 @@ for additional information.
 If you invoke **mimedefang** with the single argument **prcap**, it
 prints information about the version of Milter it is linked against and
 exits. Otherwise, you should invoke **mimedefang** as shown in the
-second line of the SYNOPSIS. **  
-−U** *user*
+second line of the SYNOPSIS.
+
+**−U** *user*
 
 Runs **mimedefang** as *user* rather than *root*. The *user* argument
 must match the argument to **mimedefang-multiplexor**’s **−U** option as
@@ -60,7 +61,7 @@ well.
 **−z** *spooldir*
 
 Set the spool directory to *spooldir*. If this option is omitted, the
-spool directory defaults to @SPOOLDIR@.
+spool directory defaults to /var/spool/MIMEDefang.
 
 **−p** *connection*
 
@@ -87,7 +88,7 @@ backlog is used.
 |----|----|----|----|
 |  | **−G** |  | Normally, **mimedefang** uses a umask of 077 when creating the milter socket and files. If you would like the socket to be readable and writeable by the group and files to be group-readable, supply the **−G** option. This causes the umask to be 007 whenever UNIX-domain sockets are created and 027 whenever files are created. *Note*: if your milter library is too old to have the smfi_opensocket() function, the **−G** option causes **mimedefang** to use a umask of 007 throughout its execution. |
 
-Note that by default, @SPOOLDIR@ is created with mode 0700. If you use
+Note that by default, /var/spool/MIMEDefang is created with mode 0700. If you use
 the **−G** option, you probably should change the mode to 0750.
 
 |  |  |  |  |
@@ -109,14 +110,22 @@ to the specified file. The file will be owned by root.
 
 Causes **mimedefang** to use *fileName* as a lock file to avoid multiple
 instances from running. If you supply **−P** but not **−o**, then
-**mimedefang** constructs a lock file by appending ".lock" to the pid file.
-However, this is less secure than having a root-owned pid file in a
-root-owned directory and a lock file writable by the user named by the
+**mimedefang** constructs a lock file by appending ".lock" to the pid
+file. However, this is less secure than having a root-owned pid file in
+a root-owned directory and a lock file writable by the user named by the
 **−U** option. (The lock file must be writable by the **−U** user.)
 
-|  |  |  |  |
-|----|----|----|----|
-|  | **−R** *num* |  | Normally, **mimedefang** tempfails a new SMTP connection if there are no free workers. Supplying the **−R** *num* option makes **mimedefang** tempfail new connections if there are fewer than *num* free workers, *unless* the connection is from the local host. This allows you to favour connections from localhost so your clientmqueue doesn’t build up. Note that supplying **−R 0** is subtly different from omitting the option; in this case, **mimedefang** permits new connections from localhost to queue, but not connections from other hosts (unless you also supply the **−q** option.) |
+**−R** *num*
+
+Normally, **mimedefang** tempfails a new SMTP connection if there are no
+free workers. Supplying the **−R** *num* option makes **mimedefang**
+tempfail new connections if there are fewer than *num* free workers,
+*unless* the connection is from the local host. This allows you to
+favour connections from localhost so your clientmqueue doesn’t build up.
+Note that supplying **−R 0** is subtly different from omitting the
+option; in this case, **mimedefang** permits new connections from
+localhost to queue, but not connections from other hosts (unless you
+also supply the **−q** option.)
 
 The purpose of the **−R** option is to reserve resources for
 clientmqueue runs. Otherwise, on a very busy mail server, clientmqueue
@@ -164,9 +173,20 @@ definition in Sendmail’s m4 configuration file.
 |  |  |  |  |
 |----|----|----|----|
 |  | **−c** |  | Strip "bare" carriage-returns (CR) characters from the message body. A bare CR should never appear in an e-mail message. Older versions of **mimedefang** used to strip them out automatically, but now they are left in by default. The **−c** option enables the older behavior. |
-|  | **−L** *ip.addr* |  | Treat SMTP connections from *ip.addr* as if they came from the loopback address: the filter sees 127.0.0.1 as the relay address (**$RelayAddr**). It does not affect **−R**, which looks at the real peer address. This is useful when a local proxy or content filter relays mail to **sendmail** from an address other than 127.0.0.1. The option may be given only once. |
-|  | **−h** |  | Print usage information and exit. |
-|  | **−v** |  | Print the version and exit. |
+
+**−L** *ip.addr*
+
+Treat SMTP connections from *ip.addr* as if they came from the loopback
+address: the filter sees 127.0.0.1 as the relay address
+(**\$RelayAddr**). It does not affect **−R**, which looks at the real
+peer address. This is useful when a local proxy or content filter relays
+mail to **sendmail** from an address other than 127.0.0.1. The option
+may be given only once.
+
+|     |        |     |                                   |     |
+|-----|--------|-----|-----------------------------------|-----|
+|     | **−h** |     | Print usage information and exit. |     |
+|     | **−v** |     | Print the version and exit.       |     |
 
 ## OPERATION <span id="OPERATION"></span>
 

@@ -31,3 +31,9 @@ the scanner name, the virus name, and a code (`'ok'`, `'virus'`, or `'error'`).
             return action_tempfail("Temporary error during virus scan, please try again");
         }
     }
+
+Since MIMEDefang 3.8 each scanner lives in its own module, compiled only when it is used:
+[Mail::MIMEDefang::Antivirus::ClamAV](/man_Mail::MIMEDefang::Antivirus::ClamAV.html),
+[Mail::MIMEDefang::Antivirus::NAI](/man_Mail::MIMEDefang::Antivirus::NAI.html) and, for
+scanners no longer maintained, `Mail::MIMEDefang::Antivirus::Legacy::*`.  The function names
+are unchanged, so filters keep working as they are.

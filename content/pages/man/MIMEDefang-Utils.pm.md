@@ -83,5 +83,10 @@ from `mimedefang-filter` or by other methods.
 
 - gen\_mx\_id
 
-    Method that generates a random indentifier used by MIMEDefang
+    Method that generates a random identifier used by MIMEDefang
     to create temporary files.
+
+- md\_get\_plain\_text\_body
+
+    Method that walks a parsed MIME::Entity and returns a single plain-text
+    string suitable for use by other methods or by `mimedefang-filter`.

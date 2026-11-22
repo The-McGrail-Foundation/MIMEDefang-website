@@ -6,9 +6,13 @@ Status: hidden
 
 ## Latest Release
 
-<span class="badge bg-primary fs-6">v3.7.3</span> <span class="text-muted small">released 2026-11-04</span>
+<span class="badge bg-primary fs-6">v3.8.0</span> <span class="text-muted small">released 2026-11-22</span>
 
-MIMEDefang 3.7.3 is currently available for [download](/download/). It fixes the build from CPAN; 3.7.2 was a security release, users of earlier versions are encouraged to upgrade ([details](/security/)).
+MIMEDefang 3.8.0 is currently available for [download](/download/). It is a feature release: a
+[machine-learning ham/spam/phishing classifier](/man_Mail::MIMEDefang::ML.html) with local Laya,
+GLiClass or OpenAI-compatible backends, the [mimedefang-dashboard](/man_mimedefang-dashboard.html)
+live web console, parallel virus and spam scans, and per-worker DNS caching. It also includes the
+3.7.2 security fixes ([details](/security/)). See the [Changelog](/documentation/Changelog.html).
 
 ## Git Repository
 
@@ -18,3 +22,7 @@ MIMEDefang 3.7.3 is currently available for [download](/download/). It fixes the
 ## CPAN
 
 <a href="https://metacpan.org/dist/Mail-MIMEDefang" class="btn btn-outline-secondary btn-sm mb-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg> Mail::MIMEDefang on MetaCPAN</a>
+
+## Docker
+
+<a href="https://hub.docker.com/u/mimedefang" class="btn btn-outline-secondary btn-sm mb-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi" viewBox="0 0 24 18" aria-hidden="true"><path d="M13.5 3H12V0h1.5v3zm-3 0H9V0h1.5v3zm-3 0H6V0h1.5v3zm6 3h-1.5V3H13.5v3zm-3 0H9V3h1.5v3zm-3 0H6V3h1.5v3zm-3 0H3V3h1.5v3zm9 3h-1.5V6H16.5v3zm-3 0H10.5V6H13.5v3zm-3 0H7.5V6H10.5v3zm-3 0H4.5V6H7.5v3zm-3 0H1.5V6H4.5v3zM23.3 9.5a3.6 3.6 0 0 0-2.8-1.2 3.8 3.8 0 0 0-.3-2.2H18a5.2 5.2 0 0 1 .1 2.4 5.7 5.7 0 0 0-2 .3C14.9 7 13 6.1 10.2 6.4c-2.8.4-4 2-4.5 3.3a4.9 4.9 0 0 0-3.1 1.1A4.3 4.3 0 0 0 1 14c0 2.4 1.9 4 4.3 4h13.4c2.1 0 4.1-1.4 4.6-3.3a3.7 3.7 0 0 0 0-5.2z"/></svg> Official images on Docker Hub</a>

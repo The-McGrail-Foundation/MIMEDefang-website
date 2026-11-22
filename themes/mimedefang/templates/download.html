@@ -54,6 +54,22 @@
                 </div>
             </div>
         </div>
+        <div class="row docker-images">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <p><b>Docker images</b></p>
+                        <p>Official images, rebuilt for every release, are published on <a href="https://hub.docker.com/u/mimedefang">Docker Hub</a>:</p>
+                        <ul>
+                            <li><a href="https://hub.docker.com/r/mimedefang/postfix">mimedefang/postfix</a> - MIMEDefang with Postfix: <code>docker pull mimedefang/postfix:v{{ MD_VER }}</code></li>
+                            <li><a href="https://hub.docker.com/r/mimedefang/sendmail">mimedefang/sendmail</a> - MIMEDefang with Sendmail: <code>docker pull mimedefang/sendmail:v{{ MD_VER }}</code></li>
+                            <li><a href="https://hub.docker.com/r/mimedefang/laya">mimedefang/laya</a> and <a href="https://hub.docker.com/r/mimedefang/gliclass">mimedefang/gliclass</a> - model servers for the <a href="/man_Mail::MIMEDefang::ML.html">machine-learning classifier</a></li>
+                        </ul>
+                        <p class="mb-0">See <a href="/getting-started/#with-docker">Getting Started</a> to run them.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row previous-release">
             <div class="col-12">
                 <div class="card">

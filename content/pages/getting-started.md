@@ -23,7 +23,42 @@ Migrating from amavisd-new, or already running rspamd? See [MIMEDefang vs rspamd
 
 ## Installation
 
-### From a package manager (recommended)
+<a id="with-docker"></a>
+
+### With Docker (quickest)
+
+The MIMEDefang project publishes official images on [Docker Hub](https://hub.docker.com/u/mimedefang),
+ready to run with the MTA already configured:
+
+- [mimedefang/postfix](https://hub.docker.com/r/mimedefang/postfix) - MIMEDefang with Postfix
+- [mimedefang/sendmail](https://hub.docker.com/r/mimedefang/sendmail) - MIMEDefang with Sendmail
+
+Use the official images rather than building your own: they are rebuilt for every release
+and tagged `latest` and with the release version (e.g. `v3.8.0`).
+
+```
+docker pull mimedefang/postfix:v3.8.0
+
+docker run -d --name mimedefang \
+    -e MAIL_DOMAIN=example.com \
+    -e MAIL_HOST=mail.example.com \
+    -v /path/to/mimedefang-filter:/etc/mail/mimedefang-filter:ro \
+    -v mimedefang-spool:/var/spool/MIMEDefang \
+    -v mimedefang-quarantine:/var/spool/MD-Quarantine \
+    -p 25:25 \
+    mimedefang/postfix:v3.8.0
+```
+
+Without a mounted filter the container starts with a built-in pass-through filter. The Docker Hub pages
+list every environment variable and volume; ready-made Compose files for production and CI are in the
+[MIMEDefang-Docker](https://github.com/The-McGrail-Foundation/MIMEDefang-Docker) repository
+(`docker-compose-postfix.yml`, `docker-compose-sendmail.yml`).
+
+The model servers used by the [machine-learning classifier](/man_Mail::MIMEDefang::ML.html) are also
+available as official images: [mimedefang/laya](https://hub.docker.com/r/mimedefang/laya) and
+[mimedefang/gliclass](https://hub.docker.com/r/mimedefang/gliclass).
+
+### From a package manager
 
 On Fedora / RHEL / CentOS:
 

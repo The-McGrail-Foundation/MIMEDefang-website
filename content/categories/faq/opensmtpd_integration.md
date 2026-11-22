@@ -8,7 +8,7 @@ Status: published
 
 OpenSMTPD has supported the Milter protocol since version 6.7.0. MIMEDefang can be used as a Milter filter with OpenSMTPD.
 
-The socket OpenSMTPD connects to is the **Milter socket** created by `mimedefang`. It is set via the **`-p`** option of `mimedefang` (not via a wrapper-script variable). The separate **multiplexor socket** (used internally between `mimedefang` and its Perl workers) is set via **`-s`** on `mimedefang-multiplexor` and **`-m`** on `mimedefang`. See [mimedefang(8)](/man/mimedefang) and [mimedefang-multiplexor(8)](/man/mimedefang-multiplexor) for details.
+The socket OpenSMTPD connects to is the **Milter socket** created by `mimedefang`. It is set via the **`-p`** option of `mimedefang` (not via a wrapper-script variable). The separate **multiplexor socket** (used internally between `mimedefang` and its Perl workers) is set via **`-s`** on `mimedefang-multiplexor` and **`-m`** on `mimedefang`. See [mimedefang(8)](/man_mimedefang.html) and [mimedefang-multiplexor(8)](/man_mimedefang-multiplexor.html) for details.
 
 **Step 1**: Start `mimedefang-multiplexor` and `mimedefang` with explicit socket paths, for example:
 

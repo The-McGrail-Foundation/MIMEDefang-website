@@ -60,6 +60,51 @@ from `mimedefang-filter` to accept or reject the email message.
 
     Makes a note for milter to delete all instances of header.
 
+- action\_insert\_header\_now
+
+    Like `action_insert_header`, but also patches `./INPUTMSG` immediately,
+    so a `spam_assassin_check`/`spam_assassin_is_spam`/`rspamd_check` call
+    later in the same filter invocation sees the new header.
+
+    All the `action_*_header_now` functions accept an optional last
+    `inputmsg_only` argument: if true, only `./INPUTMSG` is patched and no
+    command is sent to the milter, so the email delivered by the MTA is not
+    modified. Use it for headers that should only be seen by the
+    SpamAssassin/Rspamd checks, e.g.:
+
+        # pass undef to use the default position/index
+        action_insert_header_now('X-Scan-Info', 'value', undef, 1);
+        action_add_header_now('X-Scan-Info', 'value', 1);
+        action_change_header_now('X-Scan-Info', 'value', undef, 1);
+        action_delete_header_now('X-Spam-Status', undef, 1);
+        action_delete_all_headers_now('X-Spam-Status', 1);
+
+- action\_add\_header\_now
+
+    Like `action_add_header`, but also patches `./INPUTMSG` immediately,
+    so a `spam_assassin_check`/`spam_assassin_is_spam`/`rspamd_check` call
+    later in the same filter invocation sees the new header.
+
+- action\_change\_header\_now
+
+    Like `action_change_header`, but also patches `./INPUTMSG` immediately,
+    so a `spam_assassin_check`/`spam_assassin_is_spam`/`rspamd_check` call
+    later in the same filter invocation sees the changed header.
+    If the header does not exist it is added, as `action_change_header` does.
+
+- action\_delete\_header\_now
+
+    Like `action_delete_header`, but also patches `./INPUTMSG` immediately,
+    so a `spam_assassin_check`/`spam_assassin_is_spam`/`rspamd_check` call
+    later in the same filter invocation no longer sees the deleted header.
+
+- action\_delete\_all\_headers\_now
+
+    Like `action_delete_all_headers`, but also patches `./INPUTMSG`
+    immediately, so a `spam_assassin_check`/`spam_assassin_is_spam`/
+    `rspamd_check` call later in the same filter invocation no longer sees
+    any instance of the deleted header.
+
 - action\_accept
 
     Makes a note for milter to accept the current part.

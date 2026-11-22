@@ -29,7 +29,11 @@ Requires the optional modules **AnyEvent**, **AnyEvent::DNS**,
     Options:
 
         max_concurrency  Max parallel checks in flight (default: 10)
-        global_timeout   Hard wall-clock limit for the whole batch (default: 10s)
+        global_timeout   Hard wall-clock limit for a md_async_run_checks() batch
+                         (default: 10s).  It must cover the slowest check in the
+                         batch: a virus or spam scan usually needs 30s or more.
+                         The single-check md_async_* wrappers extend it to their
+                         own check timeout when that is larger.
         dns_timeout      Per-DNS-query timeout (default: 5s)
         socket_timeout   Per-socket-connection timeout (default: 5s)
 
@@ -38,9 +42,15 @@ Requires the optional modules **AnyEvent**, **AnyEvent::DNS**,
     Run a list of check descriptors concurrently. Blocks until all checks complete or
     the global timeout fires. Returns `{ results => \%r, errors => \%e }`.
 
+    Every check ends up in exactly one of the two hashes: a check that had not
+    finished when the global timeout fired is reported in `errors` with a
+    `Global timeout after Ns` message.
+
     Each check is a hashref with `name`, `type` (`'dns'`, `'socket'`, or
     `'process'`), and `args`.  Use [Mail::MIMEDefang::Async::Checks](man_Mail::MIMEDefang::Async::Checks.html) to build
-    them.
+    them, e.g. `md_async_check_clamd`, `md_async_check_clamdscan`,
+    `md_async_check_spamc` and `md_async_check_rspamd` to run virus and spam
+    scans in parallel.  Check names must be unique within a batch.
 
 - md\_async\_relay\_is\_blacklisted($addr, $zone)
 
@@ -82,11 +92,11 @@ Requires the optional modules **AnyEvent**, **AnyEvent::DNS**,
     Async replacement for `message_contains_virus_clamd` from
     [Mail::MIMEDefang::Antivirus](man_Mail::MIMEDefang::Antivirus.html).
 
-    Sends a `SCAN $CWD/Work` command to the clamd daemon over a socket and
+    Sends a `nSCAN $CWD/Work` command to the clamd daemon over a socket and
     interprets the response. `$clamd_sock` may be a Unix socket path or a
     `host:port` string; defaults to `$ClamdSock`.
 
-    **Note**: the `SCAN` command instructs clamd to open the path on its own
+    **Note**: the `nSCAN` command instructs clamd to open the path on its own
     filesystem. This only works when clamd runs on the same host as MIMEDefang.
     For remote clamd, use `md_async_message_contains_virus_clamdscan` instead.
 
@@ -95,7 +105,10 @@ Requires the optional modules **AnyEvent**, **AnyEvent::DNS**,
         (0,   'ok',             'ok')          clean
         (1,   'virus',          'quarantine')  virus found
         (999, 'cannot-execute', 'tempfail')    cannot connect
-        (999, 'swerr',          'tempfail')    scan error
+        (999, 'swerr',          'tempfail')    scan error, or empty reply
+
+    A reply that is neither a verdict nor an error is logged and treated
+    as clean.
 
 - md\_async\_message\_contains\_virus\_clamdscan($conf)
 
@@ -171,10 +184,27 @@ Requires the optional modules **AnyEvent**, **AnyEvent::DNS**,
         md_async_check_rdns(ip => $client_ip),
     ]);
 
-    # Drop-in replacements
+    # Virus and spam scans in parallel (in filter_end)
+    md_async_init(global_timeout => 60);
+    my $out = md_async_run_checks([
+        md_async_check_clamd(),                          # local clamd, nSCAN
+        md_async_check_clamdscan(name => 'clamd2',       # second clamd, INSTREAM
+                                 conf => '/etc/clamd.d/remote.conf'),
+        md_async_check_spamc(host => '127.0.0.1', port => 783),
+    ]);
+    my $av1  = md_async_interpret_clamav(raw   => $out->{results}{clamd},
+                                         error => $out->{errors}{clamd});
+    my $av2  = md_async_interpret_clamav(raw   => $out->{results}{clamd2},
+                                         error => $out->{errors}{clamd2});
+    my $spam = md_async_interpret_spamassassin(raw   => $out->{results}{spamc},
+                                               error => $out->{errors}{spamc});
+    return action_tempfail("Virus scan failed") if $av1->{error} || $av2->{error};
+    if ($av1->{virus} || $av2->{virus}) { ... }
+
+    # Drop-in replacements (one check per call, so they run one after another)
     my $listed                    = md_async_relay_is_blacklisted($client_ip, 'zen.spamhaus.org');
     my $dmarc                     = md_async_dmarc_verify($sender_domain);
-    my ($code, $cat, $act)        = md_async_message_contains_virus();
+    my ($code, $cat, $act)        = md_async_message_contains_virus_clamd();
     my ($score, $thr, $rep, $spam) = md_async_spamc_check();
     my ($hits, $req, $sym, $rpt, $action, $spam) = md_async_rspamd_check();
 

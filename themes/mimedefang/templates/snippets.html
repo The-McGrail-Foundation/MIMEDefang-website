@@ -27,7 +27,10 @@
         'Antispam':       'slash-circle',
         'Antivirus':      'bug',
         'Attachments':    'paperclip',
-        'Async':          'arrow-repeat'
+        'Async':          'arrow-repeat',
+        'DNS':            'globe',
+        'ML':             'cpu',
+        'Monitoring':     'speedometer2'
     }[tag_name] | default('tag') %}
     <button class="btn btn-sm btn-outline-primary snippet-tag-btn" data-tag="{{ tag_slug }}">{{ icon(tag_icon, 'me-1') }}{{ tag_name }}</button>
     {% endfor %}
@@ -56,7 +59,10 @@
             'Antispam':       'slash-circle',
             'Antivirus':      'bug',
             'Attachments':    'paperclip',
-            'Async':          'arrow-repeat'
+            'Async':          'arrow-repeat',
+            'DNS':            'globe',
+            'ML':             'cpu',
+            'Monitoring':     'speedometer2'
         }[tag.name] | default('tag') %}
         <span class="badge bg-primary ms-1">{{ icon(tag_icon, 'me-1') }}{{ tag.name }}</span>
         {% endfor %}

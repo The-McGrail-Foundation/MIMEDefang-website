@@ -12,8 +12,8 @@ PATH = 'content'
 PAGE_URL = '{slug}.html'
 PAGE_SAVE_AS = '{slug}.html'
 
-# Ship an .htaccess (compression + cache lifetimes) and robots.txt with the build.
-STATIC_PATHS = ['extra/htaccess', 'extra/robots.txt']
+# Ship content/images, an .htaccess (compression + cache lifetimes) and robots.txt with the build.
+STATIC_PATHS = ['images', 'extra/htaccess', 'extra/robots.txt']
 EXTRA_PATH_METADATA = {
     'extra/htaccess': {'path': '.htaccess'},
     'extra/robots.txt': {'path': 'robots.txt'},
@@ -81,6 +81,6 @@ RELEASES, _ = MarkdownReader(config).read("content/pages/_releases.md")
 DOWNLOAD, _ = MarkdownReader(config).read("content/pages/_download.md")
 MAILINGLIST, _ = MarkdownReader(config).read("content/pages/_mailinglist.md")
 THANKYOU, _ = MarkdownReader(config).read("content/pages/_thankyou.md")
-MD_VER = "3.7.3"
-MD_VER_DATE = "2026-11-04"
+MD_VER = "3.8.0"
+MD_VER_DATE = "2026-11-22"
 MD_SMTPD_VER = "0.2"

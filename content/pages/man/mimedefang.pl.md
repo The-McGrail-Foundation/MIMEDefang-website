@@ -41,13 +41,13 @@ should contain files laid out as described in **mimedefang**(8).
 **−f** *filter*
 
 Specifies the name of the file containing the filter. If this option is
-omitted, the default filter **@CONFDIR_EVAL@/mimedefang-filter** is
+omitted, the default filter **/etc/mail/mimedefang-filter** is
 used.
 
 ## OPERATION <span id="OPERATION"></span>
 
 **mimedefang.pl** evaluates the file
-**@CONFDIR_EVAL@/mimedefang-filter** as a Perl fragment. This file
+**/etc/mail/mimedefang-filter** as a Perl fragment. This file
 should define the **filter** procedure. For each part of a MIME message,
 **mimedefang.pl** calls **filter** and disposes of the part as
 instructed by the filter. The various modes of disposition are described
@@ -56,7 +56,7 @@ in **mimedefang-filter**(5).
 ## TESTING FILTERS <span id="TESTING-FILTERS"></span>
 
 You are *strongly* recommended to test your filter before installing it
-in **@CONFDIR_EVAL@/mimedefang-filter**. To test the filter, save it in
+in **/etc/mail/mimedefang-filter**. To test the filter, save it in
 a file (e.g. **test-filter**) and run this command:
 
 |     |     |                                    |

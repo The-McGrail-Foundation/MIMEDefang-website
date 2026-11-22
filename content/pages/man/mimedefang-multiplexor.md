@@ -13,8 +13,11 @@ Template: documentation
 [OPTIONS](#OPTIONS)  
 [SOCKET SPECIFICATION](#SOCKET-SPECIFICATION)  
 [QUEUEING REQUESTS](#QUEUEING-REQUESTS)  
+[CHOOSING THE NUMBER OF
+WORKERS](#CHOOSING-THE-NUMBER-OF-WORKERS)  
 [EMBEDDING PERL](#EMBEDDING-PERL)  
 [STATISTICS](#STATISTICS)  
+[JSON STATUS COMMANDS](#JSON-STATUS-COMMANDS)  
 [AUTHOR](#AUTHOR)  
 [SEE ALSO](#SEE-ALSO)  
 
@@ -61,7 +64,8 @@ default is zero.
 
 The maximum number of Perl processes to run simultaneously. If a request
 comes in and all processes are busy, a temporary failure is signalled to
-the SMTP peer. The default is 2.
+the SMTP peer. The default is 2. See the section "CHOOSING THE NUMBER OF
+WORKERS".
 
 **−r** *maxRequests*
 
@@ -128,7 +132,7 @@ necessary to keep up with incoming mail.
 **−z** *spooldir*
 
 Set the spool directory to *spooldir*. If this option is omitted, the
-spool directory defaults to @SPOOLDIR@.
+spool directory defaults to /var/spool/MIMEDefang.
 
 **−s** *pathName*
 
@@ -153,13 +157,13 @@ root.
 
 **−o** *fileName*
 
-Causes **mimedefang-multiplexor** to use *fileName* as a lock file to avoid
-multiple instances from running. If you supply **−p** but not **−o**,
-then **mimedefang-multiplexor** constructs a lock file by appending ".lock"
-to the pid file. However, this is less secure than having a root-owned
-pid file in a root-owned directory and a lock file writable by the user
-named by the **−U** option. (The lock file must be writable by the
-**−U** user.)
+Causes **mimedefang-multiplexor** to use *fileName* as a lock file to
+avoid multiple instances from running. If you supply **−p** but not
+**−o**, then **mimedefang-multiplexor** constructs a lock file by
+appending ".lock" to the pid file. However, this is less secure than
+having a root-owned pid file in a root-owned directory and a lock file
+writable by the user named by the **−U** option. (The lock file must be
+writable by the **−U** user.)
 
 **−f** *filter_path*
 
@@ -178,7 +182,7 @@ own program.
 **−F** *rules_path*
 
 Specifies the path to the filter rules. By default,
-**@CONFDIR_EVAL@/mimedefang-filter** is used. If you use the **−F**
+**/etc/mail/mimedefang-filter** is used. If you use the **−F**
 option, its value is passed to the underlying Perl filter program using
 **−f**.
 
@@ -210,10 +214,7 @@ to force **mimedefang.pl** to consume lots of memory.
 |     |        |     |                                   |     |
 |-----|--------|-----|-----------------------------------|-----|
 |     | **−h** |     | Print usage information and exit. |     |
-
-**−v**
-
-Print the version and exit.
+|     | **−v** |     | Print the version and exit.       |     |
 
 **−t** *filename*
 
@@ -315,24 +316,90 @@ be active at any time.
 Sets the tag used in the multiplexor’s syslog messages to *label*
 instead of **mimedefang-multiplexor**.
 
+**−k** \[*key=value*\[,*key=value*...\]\]
+
+Enable adaptive autoscaling of the worker pool. When this option is
+supplied, **mimedefang-multiplexor** periodically measures the demand
+for workers and keeps the pool sized for the highest demand seen
+recently.
+
+At each check (every 15 seconds by default) the demand is the highest
+number of busy workers seen since the previous check, plus the requests
+that had to wait in the queue (**−q**) or were refused because no worker
+was available. Using the peak rather than a snapshot means that a burst
+that starts and ends between two checks is not missed.
+
+The pool is sized for the highest demand of the last 10 minutes (the
+**window** key, see below), plus an optional headroom of idle workers
+(the **spare** key), never below *minWorkers* (**−m**) nor above
+*maxWorkers* (**−x**). If fewer workers are running, workers are
+started, as many seconds apart as set by **−w** (or by **−W**, if that
+is longer); if more are running, the surplus idle workers are stopped.
+The idle timeout (**−i**) does not stop workers below that size either.
+
+A worker is started anyway when a request arrives and no worker is free,
+so the pool always follows a rise in demand. What the autoscaler adds is
+memory: workers that the load has needed in the window are kept, instead
+of being stopped by the idle timeout and started again, at the cost of a
+new Perl process, at the next burst. Because the pool kept is the demand
+actually seen, not *maxWorkers*, it shrinks again once the burst has
+left the window.
+
+If the demand reaches *maxWorkers* while requests are waiting or
+refused, a warning is logged (at most once a minute): the pool cannot
+grow further and **−x** should probably be raised, unless the CPUs or
+the memory are already exhausted (see "CHOOSING THE NUMBER OF WORKERS").
+
+The current autoscaling state can be inspected at any time with the
+**autoscale** command via **md-mx-ctrl**(8).
+
+The autoscaler is tuned by the word that follows **−k**, if it is a
+comma-separated list of *key=value* pairs (it must be a separate
+argument: **−k window=900**). Only the keys that are named are changed;
+the others keep their default values. The following keys are understood:
+
+**window**
+
+Keep as many workers as the highest demand of this many seconds
+(0-86400, default 600). A longer window starts fewer workers when bursts
+come close together and keeps more memory in use between them; 0 sizes
+the pool for the last check only.
+
 |  |  |  |  |
 |----|----|----|----|
-|  | **−k** |  | Enable adaptive autoscaling of the worker pool. When this option is supplied, **mimedefang-multiplexor** periodically computes an exponential moving average (EMA) of the busy-worker ratio and automatically starts or stops workers to match demand: |
+|  | **spare** |  | Number of idle workers to keep as headroom above the demand (0-1024, default 0). Spare workers are started ahead of demand, so a burst of mail does not have to wait for new Perl processes to start. Useful when starting a worker is slow, for instance because the filter loads SpamAssassin. |
 
-If the EMA busy ratio exceeds 80%, an additional worker is activated (up
-to *maxWorkers*, as set by **−x**).
+**interval**
 
-If the EMA busy ratio falls below 30%, an excess worker is killed (down
-to *minWorkers*, as set by **−m**).
+Seconds between autoscale checks (1-3600, default 15). **window**
+divided by **interval** may not exceed 8192.
 
-The check is performed every 15 seconds. To avoid thrashing, a scale-out
-event cannot occur within 5 seconds of the previous scale-out, and a
-scale-in event cannot occur within 30 seconds of the previous scale-out
-or scale-in.
+**max_load**
 
-The current autoscaling state (enabled flag, EMA value, and all
-thresholds) can be inspected at any time with the **autoscale** command
-via **md-mx-ctrl**(8).
+Do not start workers on behalf of the autoscaler while the one-minute
+load average is above this value (default 0, which turns the check off).
+
+**min_mem**
+
+Do not start workers on behalf of the autoscaler while less than this
+many MiB of memory are available (default 0, off). On Linux the
+available memory is *MemAvailable* from */proc/meminfo*; on FreeBSD,
+DragonFly BSD, OpenBSD and NetBSD it is the free plus the inactive
+memory.
+
+The load average is read with **getloadavg**(3). If **max_load** or
+**min_mem** is set on a system where the load or the available memory
+cannot be read, the multiplexor refuses to start. Both limits only
+restrict the autoscaler: a worker that is needed to handle a request is
+still started, and scaling in is never blocked. A blocked scale-out is
+logged at most once a minute.
+
+A worker is never stopped by the autoscaler until it has been running
+for 60 seconds; among the eligible idle workers, the one that has
+handled the most requests is stopped first. For example, **−k
+window=1800,spare=2** keeps the workers needed in the last half hour,
+plus two idle ones. The multiplexor refuses to start if the
+specification is invalid.
 
 |  |  |  |  |
 |----|----|----|----|
@@ -352,8 +419,9 @@ commands for other domains.
 
 The **−a**, **−N** and **−O** options takes a socket as an argument. The
 format of the socket parameter is similar to that of the Sendmail Milter
-library, and is one of the following: **  
-/path/to/socket**
+library, and is one of the following:
+
+**/path/to/socket**
 
 A UNIX-domain socket
 
@@ -402,6 +470,53 @@ number of workers for connections from the loopback address. Using the
 **−R** option has the side-effect of permitting new connections from the
 loopback address to queue.
 
+## CHOOSING THE NUMBER OF WORKERS <span id="CHOOSING-THE-NUMBER-OF-WORKERS"></span>
+
+The **−x** option is the real limit on how much work runs at once; the
+autoscaler (**−k**) only decides how much of that limit is kept running.
+More workers help only while there is something for them to use: a
+worker that waits on DNS, on a network check or on a daemon such as a
+virus scanner uses little CPU, but a worker that computes (for example
+one that runs SpamAssassin rules) competes with the others for the CPUs.
+Once every CPU is busy, another worker does not handle more mail: it
+slows down the ones already running, and starting it costs CPU as well.
+Three numbers bound a sensible value of **−x**:
+
+**Demand**
+
+The number of workers busy at a time is, on average, the rate of
+requests times the time a request takes (Little’s law). For example, 2
+messages per second that take 4 seconds each keep 8 workers busy. Bursts
+need more than the average; **md-mx-ctrl load** shows the request rate,
+the time per request and the busy workers over several periods.
+
+|  |  |  |  |
+|----|----|----|----|
+|  | **CPU** |  | If a scan takes *S* seconds of wall time, of which *C* seconds are CPU time, the CPUs are full at about *N* × *S* / *C* workers busy at once, where *N* is the number of CPUs. For example, 8 CPUs and scans of 4 seconds that use 1 second of CPU are full at about 32 workers. *C* can be measured as the CPU time of the workers, as shown by **ps**(1), divided by the number of scans they handled. A filter that mostly waits has a small *C* and a high limit. |
+
+**Memory**
+
+Each worker is a full Perl process: the available memory divided by the
+resident size of a worker (the RSS column of **ps**(1)), after leaving
+room for the MTA, the scanners and the system, is the most workers that
+fit without swapping. For example, 2 GiB left for workers of 66 MiB each
+allow about 30.
+
+Set **−x** to cover the demand at peak times, but not above the smaller
+of the CPU and memory limits: beyond them, more workers make every
+message slower and may drive the machine into swap. If the demand at
+peak times is above those limits, the machine is too small for the load,
+and more workers do not help; queueing does. Use **−q** and **−Q** so
+that a short burst waits for a busy worker instead of being refused (see
+"QUEUEING REQUESTS"), and let the MTA retry what does not fit. The
+**max_load** and **min_mem** keys of **−k** keep the autoscaler from
+adding workers to an overloaded machine, but they do not replace a
+correct **−x**: a worker needed for a request is started anyway.
+
+The script *contrib/mimedefang-tune* in the MIMEDefang sources measures
+these numbers on a running system and suggests values for **−x**,
+**−m**, **−q** and **−Q**.
+
 ## EMBEDDING PERL <span id="EMBEDDING-PERL"></span>
 
 Normally, when **mimedefang-multiplexor** activates a worker, it forks
@@ -439,8 +554,9 @@ YYYY/MM/DD:HH:MM:SS timestamp event key=val key=val...
 
 Here, YYYY/MM/DD:HH:MM:SS is the local time of day. Timestamp is the
 number of seconds since January 1, 1970. Event is the name of an event.
-The valid events are: **  
-StartWorker**
+The valid events are:
+
+**StartWorker**
 
 A worker process has been started.
 
@@ -462,8 +578,20 @@ A worker process has begun filtering an e-mail message.
 
 A worker process has finished filtering an e-mail message.
 
-The possible keys in the key=value pairs are: **  
-worker=***n*
+**Autoscale**
+
+The autoscaler (**−k**) started or stopped workers, was blocked by the
+resource guard, or found the pool saturated. The **worker** key is -1.
+It carries **action** (**out**, **in** or **hold**), **count**,
+**demand** (the demand at this check, in workers), **window_peak** (the
+highest demand in the window), **desired** (the pool size it calls for),
+**blocked** (**none**, **load** or **mem**) and **saturated** (0 or 1).
+The workers themselves are reported by the usual **StartWorker** and
+**KillWorker** events.
+
+The possible keys in the key=value pairs are:
+
+**worker=***n*
 
 The worker involved in the event. Every worker is identified by a small
 integer.
@@ -501,6 +629,47 @@ file without stopping and restarting Sendmail.
 If you send the **mimedefang-multiplexor** process a SIGTERM signal
 (kill *pid*), it terminates all workers and exits immediately.
 
+## JSON STATUS COMMANDS <span id="JSON-STATUS-COMMANDS"></span>
+
+Besides the text commands listed by **md-mx-ctrl help**, the multiplexor
+answers the following commands on its control socket with a single line
+of JSON. They are read-only and, except for **jsonautoscale**, also
+available on the unprivileged socket (**−a**). They can be sent with
+**md-mx-ctrl**, e.g. **md-mx-ctrl jsonsnapshot**. To keep the answers
+intact even when a client percent-decodes them, a "%" inside a JSON
+string is written as **\u0025**.
+
+**jsonworkers**
+
+One object per worker: **id**, **state** (idle, busy, stopped, killed),
+**pid**, **requests**, **scans**, **age**, **first_req_age**,
+**state_age** (seconds) and **status_tag**.
+
+**jsonhisto**
+
+The busy-worker histogram of the **histo** command, as an array.
+
+**jsonmsgs**
+
+Messages processed, worker activations and uptime.
+
+**jsonhload**, **jsonhload-relayok**, **jsonhload-senderok**,
+**jsonhload-recipok**
+
+The hourly load figures of the corresponding **hload** commands.
+
+**jsonautoscale**
+
+The autoscaling configuration and state of the **autoscale** command.
+Privileged socket only.
+
+**jsonsnapshot**
+
+Everything above in one answer: counters, worker states, queue, load and
+hourly load for the scan, relayok, senderok and recipok commands,
+histogram and workers, plus autoscale on the privileged socket. This is
+what **mimedefang-dashboard**(1) polls.
+
 ## AUTHOR <span id="AUTHOR"></span>
 
 **mimedefang-mulitplexor** was written by Dianne Skoll
@@ -510,6 +679,6 @@ If you send the **mimedefang-multiplexor** process a SIGTERM signal
 ## SEE ALSO <span id="SEE-ALSO"></span>
 
 [mimedefang.pl(8)](man_mimedefang_pl.html), [mimedefang-filter(5)](man_mimedefang-filter.html), [mimedefang(8)](man_mimedefang.html),
-[mimedefang-protocol(7)](man_mimedefang-protocol.html)
+[mimedefang-protocol(7)](man_mimedefang-protocol.html), [md-mx-ctrl(8)](man_md-mx-ctrl.html), [mimedefang-dashboard(1)](man_mimedefang-dashboard.html)
 
 ------------------------------------------------------------------------

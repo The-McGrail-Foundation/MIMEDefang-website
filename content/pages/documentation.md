@@ -26,6 +26,9 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 | [mimedefang-release(8)](../man_mimedefang-release.html) | Releases or forwards quarantined messages |
 | [mimedefang-notify(7)](../man_mimedefang-notify.html) | External socket notification interface for multiplexor state changes |
 | [mimedefang-protocol(7)](../man_mimedefang-protocol.html) | Internal communication protocol between the daemon and multiplexor |
+| [mimedefang-dashboard(1)](../man_mimedefang-dashboard.html) | Live web console for the mail flow, workers, spam and ML scores ([screenshots](../dashboard-live-mail-flow.html)) |
+| [mimedefang-test-mail(1)](../man_mimedefang-test-mail.html) | Runs a message through your filter offline, without an MTA |
+| [mimedefang-util(1)](../man_mimedefang-util.html) | Debugging tools for the MIME structure of messages |
 
 ---
 
@@ -36,6 +39,7 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 - [Mail::MIMEDefang](../man_Mail::MIMEDefang.html) – core email filtering framework module
 - [Mail::MIMEDefang::Actions](../man_Mail::MIMEDefang::Actions.html) – accept, reject, or modify message actions
 - [Mail::MIMEDefang::MIME](../man_Mail::MIMEDefang::MIME.html) – MIME part manipulation methods
+- [Mail::MIMEDefang::MIME::Base64](../man_Mail::MIMEDefang::MIME::Base64.html) – base64 decoder that detects concatenated streams
 - [Mail::MIMEDefang::Mail](../man_Mail::MIMEDefang::Mail.html) – send mail and run SMTP checks
 - [Mail::MIMEDefang::Utils](../man_Mail::MIMEDefang::Utils.html) – general utility helpers
 - [Mail::MIMEDefang::RFC2822](../man_Mail::MIMEDefang::RFC2822.html) – RFC 2822 date formatting
@@ -46,6 +50,21 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 - [Mail::MIMEDefang::Net](../man_Mail::MIMEDefang::Net.html) – RBL and network service lookups
 - [Mail::MIMEDefang::Antispam](../man_Mail::MIMEDefang::Antispam.html) – SpamAssassin and rspamd integration
 - [Mail::MIMEDefang::Antivirus](../man_Mail::MIMEDefang::Antivirus.html) – antivirus scanner integration
+- [Mail::MIMEDefang::Antivirus::ClamAV](../man_Mail::MIMEDefang::Antivirus::ClamAV.html) – ClamAV (clamd, clamdscan, clamscan)
+- [Mail::MIMEDefang::Antivirus::NAI](../man_Mail::MIMEDefang::Antivirus::NAI.html) – NAI/McAfee (Trellix) uvscan
+- Legacy scanners, kept for backward compatibility:
+    - [Mail::MIMEDefang::Antivirus::Legacy::BDC](../man_Mail::MIMEDefang::Antivirus::Legacy::BDC.html) – Bitdefender bdc
+    - [Mail::MIMEDefang::Antivirus::Legacy::CarrierScan](../man_Mail::MIMEDefang::Antivirus::Legacy::CarrierScan.html) – Symantec CarrierScan
+    - [Mail::MIMEDefang::Antivirus::Legacy::CSAV](../man_Mail::MIMEDefang::Antivirus::Legacy::CSAV.html) – Command Anti-Virus
+    - [Mail::MIMEDefang::Antivirus::Legacy::FProt](../man_Mail::MIMEDefang::Antivirus::Legacy::FProt.html) – F-Prot
+    - [Mail::MIMEDefang::Antivirus::Legacy::FSAV](../man_Mail::MIMEDefang::Antivirus::Legacy::FSAV.html) – F-Secure Anti-Virus
+    - [Mail::MIMEDefang::Antivirus::Legacy::HBEDV](../man_Mail::MIMEDefang::Antivirus::Legacy::HBEDV.html) – H+BEDV AntiVir
+    - [Mail::MIMEDefang::Antivirus::Legacy::Kaspersky](../man_Mail::MIMEDefang::Antivirus::Legacy::Kaspersky.html) – Kaspersky
+    - [Mail::MIMEDefang::Antivirus::Legacy::NOD32](../man_Mail::MIMEDefang::Antivirus::Legacy::NOD32.html) – ESET NOD32
+    - [Mail::MIMEDefang::Antivirus::Legacy::NVCC](../man_Mail::MIMEDefang::Antivirus::Legacy::NVCC.html) – Norman Virus Control
+    - [Mail::MIMEDefang::Antivirus::Legacy::Sophos](../man_Mail::MIMEDefang::Antivirus::Legacy::Sophos.html) – Sophos
+    - [Mail::MIMEDefang::Antivirus::Legacy::Trend](../man_Mail::MIMEDefang::Antivirus::Legacy::Trend.html) – Trend Micro
+    - [Mail::MIMEDefang::Antivirus::Legacy::Vexira](../man_Mail::MIMEDefang::Antivirus::Legacy::Vexira.html) – Central Command Vexira
 
 **Email authentication**
 
@@ -55,6 +74,13 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 - [Mail::MIMEDefang::Authres](../man_Mail::MIMEDefang::Authres.html) – Authentication-Results header helpers
 - [Mail::MIMEDefang::BIMI](../man_Mail::MIMEDefang::BIMI.html) – BIMI DNS record lookup and verification
 - [Mail::MIMEDefang::TLSPolicy](../man_Mail::MIMEDefang::TLSPolicy.html) – MTA-STS and DANE/TLSA outbound TLS policy
+
+**Machine learning**
+
+- [Mail::MIMEDefang::ML](../man_Mail::MIMEDefang::ML.html) – ham/spam/phishing verdicts from self-hosted models
+- [Mail::MIMEDefang::ML::Laya](../man_Mail::MIMEDefang::ML::Laya.html) – Laya backend (mimedefang-laya-server)
+- [Mail::MIMEDefang::ML::GLiClass](../man_Mail::MIMEDefang::ML::GLiClass.html) – GLiClass backend (mimedefang-gliclass-server)
+- [Mail::MIMEDefang::ML::OpenAI](../man_Mail::MIMEDefang::ML::OpenAI.html) – OpenAI-compatible backend (Ollama, llama.cpp, vLLM, LM Studio)
 
 **Asynchronous checks**
 

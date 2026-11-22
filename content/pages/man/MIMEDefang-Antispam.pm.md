@@ -12,7 +12,7 @@ Mail::MIMEDefang::Antispam - antispam related methods for email filters
 # DESCRIPTION
 
 Mail::MIMEDefang::Antispam are a set of methods that can be called
-from `mimedefang-filter` to check email messages with antispam softwares.
+from `mimedefang-filter` to check email messages with antispam software.
 
 # METHODS
 
@@ -40,6 +40,9 @@ from `mimedefang-filter` to check email messages with antispam softwares.
 - spam\_assassin\_init
 
     Initialize Apache SpamAssassin and returns a `Mail::SpamAssassin` object.
+    The config file path should be absolute: filter callbacks run from
+    the per-message working directory, so a relative path is unlikely to
+    be found. A warning is logged if the config file cannot be read.
 
 - spam\_assassin\_mail
 
@@ -59,7 +62,7 @@ from `mimedefang-filter` to check email messages with antispam softwares.
 
 - md\_spamc\_check
 
-    Method that scans the message using SpamAssassin Perl client and returns an array of four elemets:
+    Method that scans the message using SpamAssassin Perl client and returns an array of four elements:
 
     - Weight of message ('score')
     - Number of hits required before Apache SpamAssassin considers a message spam
@@ -70,7 +73,7 @@ from `mimedefang-filter` to check email messages with antispam softwares.
 
 - rspamd\_check
 
-    Method that scans the message using Rspamd and returns an array of six elemets:
+    Method that scans the message using Rspamd and returns an array of six elements:
 
     - Weight of message ('hits')
     - Number of hits required before Rspamd considers a message spam

@@ -27,3 +27,19 @@ regression tests.
 - get\_abs\_path
 
     Method which returns the absolute path of a file by reading $PATH.
+
+- tap\_found
+
+    Method which feeds the given chunks through a
+    `Mail::MIMEDefang::MIME::Base64::Tap` and returns whether data after
+    base64 padding was found.
+
+- parse\_string
+
+    Method which parses a message held in a string and returns the
+    `MIME::Parser` and the resulting `MIME::Entity`.
+
+- base64\_message
+
+    Method which returns a multipart test message with an attachment
+    whose base64 body is the given string.

@@ -20,7 +20,7 @@ The MIMEDefang system uses two separate sockets:
                -m /var/spool/MIMEDefang/mx.sock \
                -U defang [other options]
 
-Refer to [mimedefang(8)](/man/mimedefang) and [mimedefang-multiplexor(8)](/man/mimedefang-multiplexor) for the full list of options. If you installed MIMEDefang from a distribution package, the startup script or systemd unit file already sets these parameters via a configuration file. On RPM-based systems that file may be present at `/etc/sysconfig/mimedefang`; on Debian-based systems it may be at `/etc/default/mimedefang`. If the file exists, set the socket paths there rather than editing the startup script directly.
+Refer to [mimedefang(8)](/man_mimedefang.html) and [mimedefang-multiplexor(8)](/man_mimedefang-multiplexor.html) for the full list of options. If you installed MIMEDefang from a distribution package, the startup script or systemd unit file already sets these parameters via a configuration file. On RPM-based systems that file may be present at `/etc/sysconfig/mimedefang`; on Debian-based systems it may be at `/etc/default/mimedefang`. If the file exists, set the socket paths there rather than editing the startup script directly.
 
 **Step 2**: Add the following lines to `/etc/postfix/main.cf`, using the same path you passed to `mimedefang -p`:
 

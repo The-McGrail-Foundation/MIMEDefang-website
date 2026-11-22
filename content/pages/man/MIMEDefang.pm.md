@@ -28,6 +28,11 @@ You're limited only by your imagination. If you can think of it and code it in P
 
 # METHODS
 
+- md\_get\_processing\_time
+
+    Returns the number of seconds elapsed since processing of the current
+    message began (i.e. since the most recent call to init\_globals()).
+
 - init\_globals
 
     Initialize global variables used across MIMEDefang instance
@@ -64,6 +69,13 @@ You're limited only by your imagination. If you can think of it and code it in P
 
     `md_graphdefang_log('spam',$hits, undef, 1);`
 
+    The optional fifth argument `$per_message` controls how messages with
+    more than one recipient are logged: 0 (default) logs one line per recipient
+    when `$EnumerateRecipients` is set, 1 logs a single line with "rcpts=N"
+    and 2 logs a single line with all the recipients separated by ";".
+
+    `md_graphdefang_log('non-spam', $hits, $RelayAddr, 1, 2);`
+
 - md\_graphdefang\_log\_array
 
     This is called to log events that occur during mimedefang processing.
@@ -77,6 +89,32 @@ You're limited only by your imagination. If you can think of it and code it in P
     If you need to log UTF-8 strings you can call the sub as:
 
     `md_graphdefang_log_array('spam',1,\@info);`
+
+    The optional fourth argument `$per_message` has the same meaning as
+    the fifth argument of `md_graphdefang_log`.
+
+- md\_graphdefang\_feed\_enable
+
+    Sends every event logged with `md_graphdefang_log` and
+    `md_graphdefang_log_array` to the UNIX datagram socket of
+    `mimedefang-dashboard`, which shows them live.  It can be used together
+    with `md_graphdefang_log_enable` or on its own, in which case nothing
+    is written to syslog.
+
+    `md_graphdefang_feed_enable();`
+
+    `md_graphdefang_feed_enable('/var/spool/MIMEDefang/mimedefang-dashboard.sock', 1);`
+
+    The first optional argument is the absolute path of the socket; the
+    default is `mimedefang-dashboard.sock` in the spool directory.  It is
+    not a syslog facility: a relative path such as `'mail'` is ignored, with
+    a warning, and the default is used.  The second optional
+    argument has the same meaning as the second argument of
+    `md_graphdefang_log_enable`: whether to send one line per recipient.
+
+    Delivery never blocks: if the dashboard is not running the events are
+    dropped and nothing is logged, so the dashboard can be started and
+    stopped at any time.
 
 - detect\_and\_load\_perl\_modules
 

@@ -87,7 +87,31 @@ existence and a non-empty `l=` tag.
     - `$dmarc_policy` is `quarantine` or `reject` (enforcement level).
     - The BIMI record contains a non-empty `l=` (logo URL) tag.
 
-    Returns `"pass"` on success, `"fail"` otherwise.
+    Returns one of the BIMI `Authentication-Results` result values:
+
+    - `pass`
+
+        A valid BIMI record was found.
+
+    - `none`
+
+        The domain does not publish a BIMI record.
+
+    - `declined`
+
+        The domain publishes a BIMI record with an empty `l=` tag.
+
+    - `skipped`
+
+        The message does not pass DMARC, or the DMARC policy is not at enforcement.
+
+    - `temperror`
+
+        A temporary error (e.g. DNS failure) prevented the lookup.
+
+    - `fail`
+
+        The BIMI record, logo or certificate is invalid.
 
     The method accepts the following parameters:
 

@@ -39,6 +39,16 @@ headers from `mimedefang-filter`.
 
     - `$bimi_domain` (optional)
 
-        The From: header domain to use for BIMI lookup.  When provided and when DMARC
-        passes at enforcement level, a `bimi=pass` (or `bimi=fail`) result is
-        appended to the Authentication-Results header.
+        The From: header domain to use for BIMI lookup.  When provided, a `bimi=`
+        result (`pass`, `none`, `declined`, `skipped`, `temperror` or `fail`,
+        see `md_bimi_verify` in [Mail::MIMEDefang::BIMI](man_Mail::MIMEDefang::BIMI.html)) is appended to the
+        Authentication-Results header.
+
+- md\_org\_domain
+
+    Returns the "organizational domain" of a domain name, for use in relaxed
+    DMARC alignment checks (e.g. `mail.example.com` -> `example.com`,
+    `www.bank.co.uk` -> `bank.co.uk`), using the Public Suffix List shipped
+    with `IO::Socket::SSL`.  Returns an empty string for an invalid domain or
+    a public suffix.  Without `IO::Socket::SSL::PublicSuffix` the domain
+    itself is returned, which gives strict alignment.

@@ -17,6 +17,11 @@ Two async ClamAV variants are available, both used in `filter_end`:
 
 Both return the standard triplet `($code, $category, $action)`.
 
+Since MIMEDefang 3.8 the virus and spam scanners can also join an `md_async_run_checks`
+batch (`md_async_check_clamd`, `md_async_check_clamdscan`, `md_async_check_spamc`,
+`md_async_check_rspamd`), so they run in parallel: see
+[How do I run virus and spam scans in parallel?](/how-do-i-run-virus-and-spam-scans-in-parallel.html)  The calls below keep working.
+
     use Mail::MIMEDefang::Async;
 
     sub filter_end {

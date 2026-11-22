@@ -6,4 +6,4 @@ Num: 016
 Audience: enduser
 Status: published
 
-The [MIMEDefang Project Charter](mimedefang-project-charter.html) properly listed out the terms and conditions in which users may interact with the software.
+The [MIMEDefang Project Charter](/mimedefang-project-charter/) properly listed out the terms and conditions in which users may interact with the software.

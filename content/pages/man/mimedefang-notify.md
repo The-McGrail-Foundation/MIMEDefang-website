@@ -54,6 +54,12 @@ newline, which is issued when an error occurs.
 
 The normal messages are:
 
+**A** *out\|in n*
+
+This message is issued when the autoscaler (**−k** option of
+**mimedefang-multiplexor**) starts a worker (**out**) or stops workers
+(**in**). The parameter *n* is the number of running workers afterwards.
+
 |  |  |  |  |
 |----|----|----|----|
 |  | **B** |  | This message is issued whenever a worker is killed because of a busy timeout. |

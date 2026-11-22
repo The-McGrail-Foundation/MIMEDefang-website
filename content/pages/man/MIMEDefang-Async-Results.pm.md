@@ -50,8 +50,16 @@ score, pass).
 
 - md\_async\_interpret\_clamav(%args)
 
-    Interpret a clamd PING or INSTREAM response. Args: `raw`, `error`.
-    Returns `available`, `virus`, `name`, `reason`.
+    Interpret a ClamAV result. Args: `raw`, `error`.
+
+    `raw` may be the reply of a clamd socket check (`PING`, `INSTREAM`
+    `stream: ...` lines, or `SCAN`/`nSCAN` `/path: ...` lines, as built by
+    `md_async_check_clamd`), or the hashref returned by a clamdscan process
+    check (`md_async_check_clamdscan`).
+
+    Returns a hashref with `virus` (0 or 1), `name` (first virus found),
+    `names` (all viruses found), `reason`, plus `available` for a `PONG`
+    and `error` when the scan failed or the reply is not understood.
 
 - md\_async\_interpret\_rdns(%args)
 
