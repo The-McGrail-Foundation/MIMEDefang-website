@@ -6,9 +6,10 @@ Status: hidden
 
 ## Latest Release
 
-<span class="badge bg-primary fs-6">v3.8.0</span> <span class="text-muted small">released 2026-11-22</span>
+<span class="badge bg-primary fs-6">v3.8.1</span> <span class="text-muted small">released 2026-11-23</span>
 
-MIMEDefang 3.8.0 is currently available for [download](/download/). It is a feature release: a
+MIMEDefang 3.8.1 is currently available for [download](/download/). It improves how build and test
+dependencies are handled; 3.8.0 was a feature release: a
 [machine-learning ham/spam/phishing classifier](/man_Mail::MIMEDefang::ML.html) with local Laya,
 GLiClass or OpenAI-compatible backends, the [mimedefang-dashboard](/man_mimedefang-dashboard.html)
 live web console, parallel virus and spam scans, and per-worker DNS caching. It also includes the

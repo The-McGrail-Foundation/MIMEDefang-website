@@ -8,13 +8,13 @@ Status: hidden
 
 **Filename**
 
-[Mail-MIMEDefang-3.8.0.tar.gz](/releases/Mail-MIMEDefang-3.8.0.tar.gz)
+[Mail-MIMEDefang-3.8.1.tar.gz](/releases/Mail-MIMEDefang-3.8.1.tar.gz)
 
-MIMEDefang 3.8.0 Release
+MIMEDefang 3.8.1 Release
 
 **Signature**
 
-[Yes](/releases/Mail-MIMEDefang-3.8.0.tar.gz.sig)
+[Yes](/releases/Mail-MIMEDefang-3.8.1.tar.gz.sig)
 
 **Filename**
 
