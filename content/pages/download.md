@@ -45,3 +45,7 @@ Template: download
 - [mimedefang-2.61.tar.gz](/releases/mimedefang-2.61.tar.gz)
 - [mimedefang-2.60.tar.gz](/releases/mimedefang-2.60.tar.gz)
 - [mimedefang-2.59.tar.gz](/releases/mimedefang-2.59.tar.gz)
+
+OpenSMTPD filter:
+
+- [mimedefang-smtpd-filter-0.2.tar.gz](/releases/opensmtpd/mimedefang-smtpd-filter-0.2.tar.gz)

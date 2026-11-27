@@ -4,9 +4,9 @@ Author: admin_f0tn7wrk
 Slug: _releases
 Status: hidden
 
-## Latest Release
+## Latest Releases
 
-<span class="badge bg-primary fs-6">v3.8.1</span> <span class="text-muted small">released 2026-11-23</span>
+<span class="badge bg-primary fs-6">MIMEDefang v3.8.1</span> <span class="text-muted small">released 2026-11-23</span>
 
 MIMEDefang 3.8.1 is currently available for [download](/download/). It improves how build and test
 dependencies are handled; 3.8.0 was a feature release: a
@@ -14,6 +14,15 @@ dependencies are handled; 3.8.0 was a feature release: a
 GLiClass or OpenAI-compatible backends, the [mimedefang-dashboard](/man_mimedefang-dashboard.html)
 live web console, parallel virus and spam scans, and per-worker DNS caching. It also includes the
 3.7.2 security fixes ([details](/security/)). See the [Changelog](/documentation/Changelog.html).
+
+<span class="badge bg-primary fs-6">OpenSMTPD filter v1.0</span> <span class="text-muted small">released 2026-11-27</span>
+
+The [OpenSMTPD filter](/man_filter-mimedefang.pl.html) 1.0 is now a CPAN distribution,
+[Mail-MIMEDefang-OpenSMTPD](https://metacpan.org/dist/Mail-MIMEDefang-OpenSMTPD), with its helpers in the new
+[Mail::MIMEDefang::OpenSMTPD](/man_Mail::MIMEDefang::OpenSMTPD.html) module. It adds a `-s` option to run
+`filter_sender` checks, passes TLS details to the filter as Sendmail macros and comes with a regression test suite.
+See [how to set it up](/how-do-i-integrate-mimedefang-with-opensmtpd.html), the [Changelog](/documentation/Changelog-OpenSMTPD.html) and the
+[GitHub repository](https://github.com/The-McGrail-Foundation/MIMEDefang-smtpd-filter).
 
 ## Git Repository
 

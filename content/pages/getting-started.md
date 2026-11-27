@@ -1,5 +1,5 @@
 Title: Getting Started with MIMEDefang
-Description: Install MIMEDefang, write your first Perl milter filter, and connect to Sendmail or Postfix. Complete step-by-step getting-started guide.
+Description: Install MIMEDefang, write your first Perl milter filter, and connect to Sendmail, Postfix or OpenSMTPD. Complete step-by-step getting-started guide.
 Author: gbechis
 Slug: getting-started/index
 Status: published
@@ -7,7 +7,7 @@ Template: documentation
 
 # Getting Started with MIMEDefang
 
-MIMEDefang is a mail filtering framework that hooks into Sendmail or Postfix via the Milter API. You write your filtering logic in Perl; MIMEDefang handles the integration with the MTA.
+MIMEDefang is a mail filtering framework that hooks into Sendmail or Postfix via the Milter API, and into OpenSMTPD via a native filter. You write your filtering logic in Perl; MIMEDefang handles the integration with the MTA.
 
 Migrating from amavisd-new, or already running rspamd? See [MIMEDefang vs rspamd and amavisd-new](/comparison/).
 
@@ -15,7 +15,7 @@ Migrating from amavisd-new, or already running rspamd? See [MIMEDefang vs rspamd
 
 ## Prerequisites
 
-- **MTA** – Sendmail 8.12+ with milter support, or Postfix 2.3+ with milter support enabled.
+- **MTA** – Sendmail 8.12+ with milter support, Postfix 2.3+ with milter support enabled, or OpenSMTPD with the [OpenSMTPD filter](/download/).
 - **Perl** – Perl 5.10 or later with the `MIME::Tools` distribution installed.
 - **Root access** – required for installation and service management.
 
@@ -123,7 +123,7 @@ systemctl enable --now mimedefang
 Start the multiplexor first, then the daemon:
 
 ```
-mimedefang-multiplexor -p /var/run/mimedefang/mimedefang-multiplexor.sock \
+mimedefang-multiplexor -s /var/run/mimedefang/mimedefang-multiplexor.sock \
     -f /etc/mail/mimedefang-filter
 
 mimedefang -p inet:8998@localhost \
@@ -198,6 +198,27 @@ postfix reload
 ```
 
 Postfix will now pass every incoming message through MIMEDefang before delivery.
+
+### OpenSMTPD
+
+OpenSMTPD does not use the `mimedefang` milter daemon: its filter, [filter-mimedefang.pl](../man_filter-mimedefang.pl.html),
+talks directly to `mimedefang-multiplexor`. Install it from CPAN (`cpan Mail::MIMEDefang::OpenSMTPD`) or from the
+[release tarball](/download/), then add to `/etc/mail/smtpd.conf`:
+
+```
+filter "mimedefang" proc-exec "filter-mimedefang.pl" user _mdefang group _mdefang
+listen on all filter "mimedefang"
+```
+
+Add `-r`, `-H`, `-s` or `-t` to the `proc-exec` command to also run `filter_relay`, `filter_helo`,
+`filter_sender` and `filter_recipient`. Check the configuration and reload:
+
+```
+smtpd -n && rcctl reload smtpd
+```
+
+See [How do I integrate MIMEDefang with OpenSMTPD?](/how-do-i-integrate-mimedefang-with-opensmtpd.html) for the
+multiplexor socket, permissions and the MIMEDefang features that OpenSMTPD cannot support.
 
 ---
 

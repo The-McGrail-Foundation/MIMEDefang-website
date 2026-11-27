@@ -1,5 +1,5 @@
 Title: Home
-Description: MIMEDefang 3.8.1 - open-source email filtering via the Milter API for Sendmail and Postfix. Inspect, modify, or reject mail with custom Perl policies.
+Description: MIMEDefang 3.8.1 - open-source email filtering via the Milter API for Sendmail and Postfix, and a native filter for OpenSMTPD. Inspect, modify, or reject mail with custom Perl policies.
 Author: admin_f0tn7wrk
 latest_version: 3.0
 Download_url: https://mimedefang.org/download.html
@@ -10,7 +10,7 @@ Status: published
 
 # What is MIMEDefang?
 
-MIMEDefang is a flexible, open-source email filtering framework that integrates with Sendmail and Postfix via the Milter API, letting you write your filtering policies in Perl.
+MIMEDefang is a flexible, open-source email filtering framework that integrates with Sendmail and Postfix via the Milter API, and with OpenSMTPD via a native filter, letting you write your filtering policies in Perl.
 
 - **Powerful** - inspect, modify, accept, or reject any part of an email message during the SMTP transaction
 - **Scriptable** - express complex policies in Perl with full access to the MIME tree, headers, and envelope

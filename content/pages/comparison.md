@@ -19,7 +19,7 @@ In short: **amavisd-new** is a content-filter gateway, **rspamd** is a spam-scor
 | | MIMEDefang | amavisd-new | rspamd | Mailmunge |
 |---|---|---|---|---|
 | **What it is** | Mail-policy framework | Content-filter gateway | Spam-scoring engine | Mail-policy framework (MIMEDefang fork) |
-| **MTA integration** | Native milter (Sendmail, Postfix, OpenSMTPD via filter-milter) | Mostly after-queue `content_filter` (SMTP/LMTP); milter through the separate amavisd-milter | Milter mode via `rspamd_proxy`, or HTTP API | Native milter (Sendmail, Postfix) |
+| **MTA integration** | Native milter (Sendmail, Postfix); OpenSMTPD through its own filter, filter-mimedefang.pl | Mostly after-queue `content_filter` (SMTP/LMTP); milter through the separate amavisd-milter | Milter mode via `rspamd_proxy`, or HTTP API | Native milter (Sendmail, Postfix) |
 | **Policy language** | Perl, with full access to envelope, headers and MIME tree | Perl configuration with predefined policy knobs | Lua rules, plus scores and actions in configuration | Perl, object-oriented (subclass `Mailmunge::Filter`, no global variables) |
 | **Hooks during the SMTP session** | Connect, HELO, MAIL FROM, RCPT TO, and message body | Message body only | Message body (scan) | Connect, HELO, MAIL FROM, RCPT TO, and message body |
 | **Reject before accepting the message** | Yes | Only in before-queue setups | Yes, in milter mode | Yes |
@@ -96,7 +96,7 @@ A MIMEDefang filter does not run unchanged on Mailmunge. It has to be ported, wi
 | Greylisting, SMTP call-forward, MX checks | Built in | Built in |
 | Parallel asynchronous checks | Built in | Parallel asynchronous DNS lookups |
 | Worker pool scaling | On demand between min/max, plus adaptive load-based autoscaling | On demand between min/max |
-| OpenSMTPD support | Yes, through mimedefang-smtpd-filter | No |
+| OpenSMTPD support | Yes, through [filter-mimedefang.pl](/man_filter-mimedefang.pl.html) | No |
 
 **Maintenance.** MIMEDefang is maintained by The McGrail Foundation.
 

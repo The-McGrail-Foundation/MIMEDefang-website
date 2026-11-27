@@ -29,6 +29,7 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 | [mimedefang-dashboard(1)](../man_mimedefang-dashboard.html) | Live web console for the mail flow, workers, spam and ML scores ([screenshots](../dashboard-live-mail-flow.html)) |
 | [mimedefang-test-mail(1)](../man_mimedefang-test-mail.html) | Runs a message through your filter offline, without an MTA |
 | [mimedefang-util(1)](../man_mimedefang-util.html) | Debugging tools for the MIME structure of messages |
+| [filter-mimedefang.pl(1)](../man_filter-mimedefang.pl.html) | OpenSMTPD filter that connects smtpd(8) to the multiplexor |
 
 ---
 
@@ -88,11 +89,16 @@ Want a working filter quickly? The [Filter Generator](/filter-generator/) builds
 - [Mail::MIMEDefang::Async::Checks](../man_Mail::MIMEDefang::Async::Checks.html) – pre-built check descriptors for async use
 - [Mail::MIMEDefang::Async::Results](../man_Mail::MIMEDefang::Async::Results.html) – translate async check output into filter decisions
 
+**OpenSMTPD**
+
+- [Mail::MIMEDefang::OpenSMTPD](../man_Mail::MIMEDefang::OpenSMTPD.html) – helpers used by the OpenSMTPD filter (multiplexor requests, results and header rewriting)
+
 ---
 
 ## Changelog
 
-- [Changelog](/documentation/Changelog.html)
+- [MIMEDefang Changelog](/documentation/Changelog.html)
+- [OpenSMTPD filter Changelog](/documentation/Changelog-OpenSMTPD.html)
 
 ---
 
