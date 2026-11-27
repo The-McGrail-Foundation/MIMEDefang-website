@@ -15,9 +15,10 @@ GLiClass or OpenAI-compatible backends, the [mimedefang-dashboard](/man_mimedefa
 live web console, parallel virus and spam scans, and per-worker DNS caching. It also includes the
 3.7.2 security fixes ([details](/security/)). See the [Changelog](/documentation/Changelog.html).
 
-<span class="badge bg-primary fs-6">OpenSMTPD filter v1.0</span> <span class="text-muted small">released 2026-11-27</span>
+<span class="badge bg-primary fs-6">OpenSMTPD filter v1.1</span> <span class="text-muted small">released 2026-11-27</span>
 
-The [OpenSMTPD filter](/man_filter-mimedefang.pl.html) 1.0 is now a CPAN distribution,
+The [OpenSMTPD filter](/man_filter-mimedefang.pl.html) 1.1 fixes the filter on OpenBSD when the multiplexor
+socket is not in the default location (`-m`). 1.0 made the filter a CPAN distribution,
 [Mail-MIMEDefang-OpenSMTPD](https://metacpan.org/dist/Mail-MIMEDefang-OpenSMTPD), with its helpers in the new
 [Mail::MIMEDefang::OpenSMTPD](/man_Mail::MIMEDefang::OpenSMTPD.html) module. It adds a `-s` option to run
 `filter_sender` checks, passes TLS details to the filter as Sendmail macros and comes with a regression test suite.

@@ -81,4 +81,4 @@ RELEASES, _ = MarkdownReader(config).read("content/pages/_releases.md")
 THANKYOU, _ = MarkdownReader(config).read("content/pages/_thankyou.md")
 MD_VER = "3.8.1"
 MD_VER_DATE = "2026-11-23"
-MD_SMTPD_VER = "1.0"
+MD_SMTPD_VER = "1.1"

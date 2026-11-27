@@ -48,4 +48,5 @@ Template: download
 
 OpenSMTPD filter:
 
+- [Mail-MIMEDefang-OpenSMTPD-1.0.tar.gz](/releases/opensmtpd/Mail-MIMEDefang-OpenSMTPD-1.0.tar.gz)
 - [mimedefang-smtpd-filter-0.2.tar.gz](/releases/opensmtpd/mimedefang-smtpd-filter-0.2.tar.gz)

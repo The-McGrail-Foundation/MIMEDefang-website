@@ -9,6 +9,11 @@ Template: documentation
 
 New features and fixes of the MIMEDefang OpenSMTPD filter, [filter-mimedefang.pl](../man_filter-mimedefang.pl.html).
 
+**MIMEDefang OpenSMTPD filter 1.1** 2026-11-27
+
+   * Fix the filter on OpenBSD when the multiplexor socket is not
+     in the default location (`-m`)
+
 **MIMEDefang OpenSMTPD filter 1.0** 2026-11-27
 
    * Helper code moved into the new Perl module
